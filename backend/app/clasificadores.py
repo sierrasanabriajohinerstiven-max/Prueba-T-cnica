@@ -1,0 +1,75 @@
+"""Clasificadores intercambiables. Todos tienen el mismo método: clasificar(texto) -> dict.
+
+Como el procesador solo conoce ese método, se puede cambiar la simulación por
+una IA real sin tocar el resto del código.
+"""
+
+import unicodedata
+
+
+def normalizar(texto: str) -> str:
+    """Minúsculas y sin tildes, para que 'Sesión' y 'sesion' cuenten igual."""
+    sin_tildes = unicodedata.normalize("NFD", texto)
+    sin_tildes = "".join(c for c in sin_tildes if unicodedata.category(c) != "Mn")
+    return sin_tildes.lower()
+
+
+class ClasificadorReglas:
+    """Simulación local de la IA con palabras clave."""
+
+    PALABRAS = {
+        "acceso": ["iniciar sesion", "contrasena", "usuario", "login", "no puedo entrar"],
+        "facturacion": ["factura", "cobro", "pago", "reembolso"],
+        "falla_tecnica": ["se cierra", "error", "no funciona", "se cae", "se bloquea"],
+    }
+    # Pedidos claros que no son de las tres áreas: van a "otro" sin revisión.
+    PEDIDO_FUNCIONALIDAD = ["agregar una opcion", "pueden agregar", "nueva funcion", "sugerencia"]
+
+    # Prioridad alta exige las DOS condiciones del reto.
+    OPERACION_DETENIDA = ["paradas", "parada", "detenid", "no podemos operar", "todo caido"]
+    SIN_ALTERNATIVA = ["no hay otra forma", "sin alternativa", "ninguna otra forma"]
+
+    def clasificar(self, texto: str) -> dict:
+        t = normalizar(texto)
+
+        for categoria, palabras in self.PALABRAS.items():
+            if any(p in t for p in palabras):
+                return {
+                    "categoria": categoria,
+                    "prioridad": self._prioridad(t),
+                    "revision": False,
+                    "motivo": f"El mensaje menciona un problema de {categoria.replace('_', ' ')}.",
+                }
+
+        if any(p in t for p in self.PEDIDO_FUNCIONALIDAD):
+            return {
+                "categoria": "otro",
+                "prioridad": "normal",
+                "revision": False,
+                "motivo": "Es una solicitud de nueva funcionalidad.",
+            }
+
+        # Nada reconocible: es ambiguo y debe revisarlo una persona.
+        return {
+            "categoria": "otro",
+            "prioridad": "normal",
+            "revision": True,
+            "motivo": "El mensaje es ambiguo: no indica qué falla ni en qué área.",
+        }
+
+    def _prioridad(self, t: str) -> str:
+        detenida = any(p in t for p in self.OPERACION_DETENIDA)
+        sin_alternativa = any(p in t for p in self.SIN_ALTERNATIVA)
+        return "alta" if detenida and sin_alternativa else "normal"
+
+
+class ClasificadorRoto:
+    """Simula una IA que falla: sirve para probar que el lote no se cae."""
+
+    def __init__(self, modo: str = "invalida"):
+        self.modo = modo
+
+    def clasificar(self, texto: str) -> dict:
+        if self.modo == "error":
+            raise TimeoutError("el servicio de IA no respondió")
+        return {"categoria": "urgente", "prioridad": "maxima"}  # valores no permitidos
