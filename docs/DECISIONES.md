@@ -12,5 +12,8 @@ Cada decisión sigue el formato: contexto → opciones → decisión → razón.
 - **Decisión:** clasificador simulado (reglas + respuestas guardadas de un chat real), conectado al mismo validador.
 - **Razón:** el reto lo permite explícitamente y hace la ejecución repetible sin credenciales.
 
-## D3. Base de datos
-_Pendiente de decidir._
+## D3. Base de datos: SQLite por defecto, PostgreSQL por configuración
+- **Contexto:** el reto no exige persistencia; el proyecto debe ejecutarse en local sin fricción.
+- **Opciones:** PostgreSQL local (requiere instalar servidor) / SQLite (archivo, viene con Python).
+- **Decisión:** SQLAlchemy como capa de acceso; `DATABASE_URL` elige el motor. Por defecto `sqlite:///soporte.db`.
+- **Razón:** quien clone el repo lo ejecuta sin instalar nada, y pasar a PostgreSQL es cambiar una variable de entorno, sin tocar código.

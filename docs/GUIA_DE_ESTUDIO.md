@@ -32,3 +32,10 @@ tickets.json / React
 **Preguntas de repaso**
 1. ¿Por qué el texto vacío se revisa *antes* del clasificador?
 2. ¿Qué pasa con el resto del lote si un ticket falla?
+
+**Respuestas**
+1. El texto vacío **no se descarta**: sale en la salida como `otro / normal / revision=true` con su motivo.
+   Se resuelve antes del clasificador porque no hay nada que clasificar, se ahorra costo y es predecible.
+   Ojo: `"   "` no es `""`, pero `texto.strip()` lo deja vacío.
+2. Cada ticket se procesa dentro de su propio `try/except`. Si uno falla, solo ese queda en revisión
+   y el lote sigue. Nunca se pierde un ticket: siempre hay un resultado por ticket, en el mismo orden.
