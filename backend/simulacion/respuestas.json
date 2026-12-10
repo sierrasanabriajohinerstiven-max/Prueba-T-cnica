@@ -1,0 +1,24 @@
+[
+  {
+    "origen": "chat",
+    "nota": "Respuesta real de un chat de IA, copiada tal cual (se limpiaron solo caracteres de formato al pegar).",
+    "texto": "Desde esta mañana la impresora de facturas no imprime y no podemos entregar ninguna factura a los clientes. No tenemos otra impresora.",
+    "respuesta": {
+      "categoria": "falla_tecnica",
+      "prioridad": "alta",
+      "revision": false,
+      "motivo": "La impresora de facturas está fuera de servicio, deteniendo la entrega de facturas sin alternativa disponible."
+    }
+  },
+  {
+    "origen": "preparada",
+    "nota": "Salida fallida preparada a mano para probar el validador: categoría y prioridad no permitidas, revision como texto.",
+    "texto": "No me carga la página de reportes desde el lunes.",
+    "respuesta": {
+      "categoria": "urgente",
+      "prioridad": "maxima",
+      "revision": "false",
+      "motivo": "Parece urgente."
+    }
+  }
+]

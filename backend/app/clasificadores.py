@@ -73,3 +73,22 @@ class ClasificadorRoto:
         if self.modo == "error":
             raise TimeoutError("el servicio de IA no respondió")
         return {"categoria": "urgente", "prioridad": "maxima"}  # valores no permitidos
+
+
+class ClasificadorRespuestasGuardadas:
+    """Devuelve respuestas guardadas (del chat o preparadas). Si no conoce el texto, usa las reglas.
+
+    Simula una IA real: su salida pasa por el mismo validador que cualquier otra.
+    """
+
+    def __init__(self, ruta: str, respaldo=None):
+        import json
+
+        with open(ruta, encoding="utf-8") as f:
+            self.respuestas = {r["texto"]: r["respuesta"] for r in json.load(f)}
+        self.respaldo = respaldo or ClasificadorReglas()
+
+    def clasificar(self, texto: str) -> dict:
+        if texto in self.respuestas:
+            return self.respuestas[texto]
+        return self.respaldo.clasificar(texto)

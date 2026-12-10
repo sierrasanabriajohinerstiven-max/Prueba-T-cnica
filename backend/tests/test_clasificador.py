@@ -57,3 +57,23 @@ def test_fallo_del_clasificador_no_detiene_el_lote():
 
         assert [r["id"] for r in resultados] == ["A", "B"]  # ninguno se perdió, mismo orden
         assert all(r["revision"] is True for r in resultados)
+
+
+# Extra: las respuestas guardadas pasan por el mismo validador.
+def test_respuestas_guardadas_valida_y_fallida():
+    from pathlib import Path
+    from app.clasificadores import ClasificadorRespuestasGuardadas
+
+    ruta = Path(__file__).parent.parent / "simulacion" / "respuestas.json"
+    clasificador = ClasificadorRespuestasGuardadas(ruta)
+    tickets = [
+        {"id": "C1", "texto": "Desde esta mañana la impresora de facturas no imprime y no podemos "
+                              "entregar ninguna factura a los clientes. No tenemos otra impresora."},
+        {"id": "P1", "texto": "No me carga la página de reportes desde el lunes."},
+    ]
+
+    chat, preparada = procesar_lote(tickets, clasificador)
+
+    assert chat["categoria"] == "falla_tecnica" and chat["prioridad"] == "alta"  # del chat: válida
+    assert preparada["revision"] is True                                          # preparada: rechazada
+    assert "Fallo del clasificador" in preparada["motivo"]
