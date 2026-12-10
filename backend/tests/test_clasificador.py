@@ -1,0 +1,59 @@
+"""Las 4 pruebas mínimas del reto. Ejecutar desde backend/:  python -m pytest -v"""
+
+from app.clasificadores import ClasificadorReglas, ClasificadorRoto
+from app.procesador import procesar_lote, procesar_ticket
+
+
+# Prueba 1: una solicitud clara con categoría y prioridad esperadas.
+def test_solicitud_clara():
+    ticket = {"id": "T03", "texto": "El sistema de ventas se cierra al confirmar cualquier pedido. "
+                                    "Tenemos todas las cajas paradas y no hay otra forma de registrar pedidos."}
+
+    resultado = procesar_ticket(ticket, ClasificadorReglas())
+
+    assert resultado["categoria"] == "falla_tecnica"
+    assert resultado["prioridad"] == "alta"
+    assert resultado["revision"] is False
+
+
+# Prueba 2: una solicitud ambigua queda en revisión.
+def test_solicitud_ambigua_queda_en_revision():
+    ticket = {"id": "T04", "texto": "Desde el cambio de ayer me sale un aviso y no me deja avanzar."}
+
+    resultado = procesar_ticket(ticket, ClasificadorReglas())
+
+    assert resultado["categoria"] == "otro"
+    assert resultado["revision"] is True
+
+
+# Prueba 3: el texto vacío se resuelve ANTES del clasificador.
+class ClasificadorEspia:
+    """Anota si alguien lo llamó. Así comprobamos que el vacío no llega al clasificador."""
+
+    def __init__(self):
+        self.fue_llamado = False
+
+    def clasificar(self, texto):
+        self.fue_llamado = True
+        return {}
+
+
+def test_texto_vacio_no_llega_al_clasificador():
+    espia = ClasificadorEspia()
+
+    resultado = procesar_ticket({"id": "T05", "texto": "   "}, espia)
+
+    assert espia.fue_llamado is False
+    assert resultado["revision"] is True
+    assert resultado["categoria"] == "otro"
+
+
+# Prueba 4: un fallo del clasificador no detiene el lote.
+def test_fallo_del_clasificador_no_detiene_el_lote():
+    tickets = [{"id": "A", "texto": "hola"}, {"id": "B", "texto": "otro mensaje"}]
+
+    for modo in ("invalida", "error"):  # salida con valores no permitidos, y excepción
+        resultados = procesar_lote(tickets, ClasificadorRoto(modo))
+
+        assert [r["id"] for r in resultados] == ["A", "B"]  # ninguno se perdió, mismo orden
+        assert all(r["revision"] is True for r in resultados)
