@@ -88,3 +88,9 @@ def test_unicode_invalido_no_tumba_la_api():
 
 def test_rechaza_otros_dominios():
     assert cliente.get("/historial", headers={"Host": "otro.example"}).status_code == 400
+
+
+def test_decision_humana_usa_el_mismo_reglamento():
+    decision = {"categoria": "acceso", "prioridad": "urgentisima"}
+
+    assert cliente.patch("/historial/1", json=decision).status_code == 422

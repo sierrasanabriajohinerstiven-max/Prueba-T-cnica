@@ -84,3 +84,29 @@ Truco: **Regla → Ejemplo → Consecuencia → Qué haría.**
 > Si el cliente de T01 escribe "URGENTE: no puedo iniciar sesión", saldría alta aunque sigue atendiendo desde la caja,
 > y le quitaríamos prioridad a quien sí está detenido (T03). Primero preguntaría al equipo por qué lo necesita;
 > si se aprueba, agregaría antes una prueba con el caso de T01 para ver qué se rompe.
+
+---
+
+## El frontend nuevo: roles de práctica
+
+Ojo: estos "roles" son **personas que usan la página**. No confundir con las piezas del programa
+(clasificador, validador…). La cocina sigue igual; solo cambió el salón.
+
+| Rol en la página | Qué hace | Qué pieza del backend usa |
+|---|---|---|
+| **Cliente** | Escribe su problema (Crear ticket) y ve en qué va (Mis tickets) | `POST /clasificar` → el flujo completo |
+| **Agente de soporte** | Abre los tickets **Por revisar** y decide el área | `PATCH /historial/{registro}`: es la **revisión humana** hecha pantalla |
+| **Líder técnico** | Ve cifras en el **Resumen** | `GET /historial` |
+| Agente y Líder | **Pruebas**: compara los 6 casos del reto y muestra "Cómo se decidió" | `POST /clasificar?guardar=false` (no guarda nada) |
+
+**Idea clave para la entrevista:** el `revision: true` del reto ahora tiene un lugar real: la bandeja
+"Por revisar". Una persona decide, y su decisión pasa por el **mismo reglamento** (`esquema.py`)
+que usa el validador.
+
+**Los roles no son seguridad:** no hay contraseñas; solo cambian los menús. Por eso es solo para uso local
+(decisión D5). Si te preguntan "¿cómo lo harías seguro?": inicio de sesión y permisos verificados en la API.
+
+**Preguntas de repaso**
+1. En "Pruebas", el paso "Validador: No aprobó la respuesta" aparece con el ejemplo "Fallo simulado". ¿Por qué?
+2. ¿Por qué el modo de prueba usa `guardar=false`?
+3. Si alguien cambia el rol a "Líder" en la página, ¿puede la API impedirle asignar tickets? ¿Por qué?

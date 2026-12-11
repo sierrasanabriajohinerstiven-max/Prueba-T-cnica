@@ -49,6 +49,8 @@ La página simula un sitio de soporte. El rol se elige en Inicio o en el menú:
 | Agente de soporte | Por revisar, Todos los tickets, Pruebas |
 | Líder técnico | Resumen, Todos los tickets, Pruebas |
 
+![Página de pruebas: cómo se decidió un ticket](docs/captura-pruebas.png)
+
 Son roles de práctica: cambian lo que se ve, pero no hay contraseñas ni permisos en la API.
 Por eso el proyecto es solo para uso local.
 

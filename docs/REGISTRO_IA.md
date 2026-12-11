@@ -24,3 +24,20 @@ Para cada intercambio: qué pedí, qué propuso la IA, qué conservé / ajusté 
 - **Ajusté:** al pegarla venía con caracteres de formato (`\` y `&#x20;`); los limpié sin cambiar su contenido.
 - **Preparé además** una salida fallida (`"origen": "preparada"`) para demostrar que el validador la rechaza.
 - **Aprendizaje:** las reglas por palabras clave son predecibles pero no entienden contexto. Es la principal mejora pendiente.
+
+## Intercambio 4: mejorar el frontend con otra sesión de IA
+- **Pedí** (en otro chat, con acceso al repositorio): "mejora el frontend".
+- **Propuso:** un sitio con menú y tres roles de práctica (Cliente, Agente de soporte, Líder técnico),
+  una página de Pruebas que compara los 6 casos del reto, y en la API: guardar la decisión de una persona
+  (`PATCH /historial/{registro}`), modo de prueba sin guardar (`?guardar=false`) y límites de seguridad.
+- **Conservé:** todo el diseño, los roles y las mejoras de seguridad de la API, con sus pruebas.
+- **Ajusté** (en esta sesión, que conoce las reglas del proyecto):
+  - La decisión humana se validaba con una lista de categorías escrita aparte. La cambié para usar
+    `esquema.py`, el mismo reglamento del validador: las categorías permitidas viven en un solo lugar.
+  - CORS acepta también `127.0.0.1:5173`, no solo `localhost:5173`.
+- **Verifiqué:**
+  1. Las 14 pruebas automáticas pasan (más 1 nueva para el ajuste: 15).
+  2. Recorrí la página con los tres roles en un navegador: el Cliente crea un ticket ambiguo, el Agente lo ve
+     en "Por revisar" y lo asigna, y el Líder lo ve en el Resumen. Sin errores en la consola.
+  3. En "Pruebas → Casos del reto" la página muestra **6 de 6 casos correctos**.
+  4. El ejemplo "Fallo simulado" muestra que el validador rechaza la respuesta preparada y el ticket va a una persona.
