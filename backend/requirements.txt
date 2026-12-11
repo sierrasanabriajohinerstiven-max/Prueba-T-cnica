@@ -1,5 +1,5 @@
-pytest
-fastapi
-uvicorn[standard]
-sqlalchemy
-httpx
+pytest==9.2.0
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+sqlalchemy==2.1.10
+httpx==0.29.0

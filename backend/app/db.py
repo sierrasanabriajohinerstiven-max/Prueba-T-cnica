@@ -50,10 +50,10 @@ def guardar(tickets: list, resultados: list):
 
 
 def resolver(registro: int, categoria: str, prioridad: str) -> bool:
-    """Guarda la decisión de una persona. Devuelve False si el registro no existe."""
+    """Guarda la decisión de una persona. Devuelve False si el ticket no existe o no está en revisión."""
     with Session(motor) as sesion:
         fila = sesion.get(Clasificacion, registro)
-        if fila is None:
+        if fila is None or not fila.revision:
             return False
         fila.categoria = categoria
         fila.prioridad = prioridad
