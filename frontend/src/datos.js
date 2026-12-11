@@ -1,8 +1,8 @@
 export const CATEGORIAS = {
-  acceso: { nombre: "Acceso", icono: "🔑" },
-  facturacion: { nombre: "Facturación", icono: "🧾" },
-  falla_tecnica: { nombre: "Falla técnica", icono: "🛠️" },
-  otro: { nombre: "Otro", icono: "💬" },
+  acceso: { nombre: "Acceso", icono: "llave" },
+  facturacion: { nombre: "Facturación", icono: "factura" },
+  falla_tecnica: { nombre: "Falla técnica", icono: "herramienta" },
+  otro: { nombre: "Otro", icono: "mensaje" },
 };
 
 export const EJEMPLOS = [
@@ -13,12 +13,25 @@ export const EJEMPLOS = [
   { nombre: "Fallo simulado", texto: "No me carga la página de reportes desde el lunes." },
 ];
 
-// Los seis tickets del reto (los mismos de data/tickets.json).
-export const TICKETS_RETO = [
-  ...EJEMPLOS.slice(0, 4).map(({ texto }, i) => ({ id: `T0${i + 1}`, texto })),
-  { id: "T05", texto: "   " },
-  { id: "T06", texto: "¿Pueden agregar una opción para cambiar el color del reporte?" },
+// Los seis tickets del reto (los mismos de data/tickets.json) con su respuesta esperada.
+const esperado = (categoria, prioridad, revision) => ({ categoria, prioridad, revision });
+export const CASOS_RETO = [
+  { id: "T01", texto: EJEMPLOS[0].texto, esperado: esperado("acceso", "normal", false) },
+  { id: "T02", texto: EJEMPLOS[1].texto, esperado: esperado("facturacion", "normal", false) },
+  { id: "T03", texto: EJEMPLOS[2].texto, esperado: esperado("falla_tecnica", "alta", false) },
+  { id: "T04", texto: EJEMPLOS[3].texto, esperado: esperado("otro", "normal", true) },
+  { id: "T05", texto: "   ", esperado: esperado("otro", "normal", true) },
+  { id: "T06", texto: "¿Pueden agregar una opción para cambiar el color del reporte?", esperado: esperado("otro", "normal", false) },
 ];
+export const TICKETS_RETO = CASOS_RETO.map(({ id, texto }) => ({ id, texto }));
+
+// Los tickets creados por el rol Cliente llevan este prefijo.
+export const PREFIJO_CLIENTE = "CLI-";
+export const nuevoId = (prefijo) => `${prefijo}${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+
+// SQLite devuelve la fecha UTC sin zona horaria; se agrega para mostrar la hora local.
+export const fecha = (iso) =>
+  new Date(/(Z|[+-]\d\d:\d\d)$/.test(iso) ? iso : `${iso}Z`).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
 
 export function leerTickets(json) {
   let lista;
@@ -28,6 +41,7 @@ export function leerTickets(json) {
     throw new Error("El contenido no es un JSON válido.");
   }
   if (!Array.isArray(lista) || lista.length === 0) throw new Error("El JSON debe ser una lista con al menos un ticket.");
+  if (lista.length > 200) throw new Error("Envía máximo 200 tickets a la vez.");
   lista.forEach((t, i) => {
     if (typeof t?.id !== "string" || (t.texto != null && typeof t.texto !== "string"))
       throw new Error(`El ticket ${i + 1} debe tener "id" y "texto" como texto.`);

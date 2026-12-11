@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIAS } from "../datos.js";
+import { CATEGORIAS, fecha } from "../datos.js";
 import Etiquetas from "./Etiquetas.jsx";
-
-// SQLite devuelve la fecha UTC sin zona horaria; se agrega para mostrar la hora local.
-const fecha = (iso) =>
-  new Date(/(Z|[+-]\d\d:\d\d)$/.test(iso) ? iso : `${iso}Z`).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
+import Icono from "./Icono.jsx";
 
 export default function DetalleTicket({ ticket, onCerrar, onResolver }) {
   const dialogo = useRef(null);
@@ -41,7 +38,7 @@ export default function DetalleTicket({ ticket, onCerrar, onResolver }) {
     <dialog ref={dialogo} closedby="any" aria-labelledby="titulo-detalle" onClose={onCerrar} onClick={clicAfuera}>
       <div className="fila">
         <h2 id="titulo-detalle">Ticket {ticket.id}</h2>
-        <button type="button" className="cerrar" aria-label="Cerrar" onClick={() => dialogo.current.close()}>✕</button>
+        <button type="button" className="cerrar" aria-label="Cerrar" onClick={() => dialogo.current.close()}><Icono nombre="cerrar" /></button>
       </div>
       <p className="pista">{fecha(ticket.creado)}</p>
       <Etiquetas ticket={ticket} />

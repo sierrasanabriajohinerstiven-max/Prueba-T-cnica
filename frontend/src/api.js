@@ -16,6 +16,6 @@ async function pedir(ruta, metodo = "GET", cuerpo) {
   return respuesta.status === 204 ? null : respuesta.json();
 }
 
-export const clasificar = (tickets) => pedir("/clasificar", "POST", tickets);
+export const clasificar = (tickets, guardar = true) => pedir(`/clasificar?guardar=${guardar}`, "POST", tickets);
 export const obtenerHistorial = () => pedir("/historial?limite=200");
 export const resolverRevision = (registro, decision) => pedir(`/historial/${registro}`, "PATCH", decision);

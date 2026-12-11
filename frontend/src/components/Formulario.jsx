@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EJEMPLOS, TICKETS_RETO, leerTickets } from "../datos.js";
+import { EJEMPLOS, TICKETS_RETO, leerTickets, nuevoId } from "../datos.js";
 
 export default function Formulario({ cargando, onEnviar, onError }) {
   const [modo, setModo] = useState("mensaje");
@@ -11,7 +11,7 @@ export default function Formulario({ cargando, onEnviar, onError }) {
     e.preventDefault();
     if (cargando) return;
     if (modo === "mensaje") {
-      onEnviar([{ id: `WEB-${Date.now().toString(36).slice(-5).toUpperCase()}`, texto }]);
+      onEnviar([{ id: nuevoId("PRUEBA-"), texto }]);
       return;
     }
     try {

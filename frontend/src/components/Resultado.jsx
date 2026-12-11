@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { descargarJson } from "../datos.js";
 import Etiquetas from "./Etiquetas.jsx";
+import Icono from "./Icono.jsx";
 
 function pasos({ texto, resultado }) {
   const vacio = !texto?.trim();
@@ -28,7 +29,7 @@ export default function Resultado({ lote }) {
   if (!lote) {
     return (
       <section className="tarjeta resultado vacia">
-        <span className="icono-grande" aria-hidden="true">📨</span>
+        <span className="icono-grande"><Icono nombre="enviar" /></span>
         <h2>Aquí verás el resultado</h2>
         <p>Escribe un mensaje o elige un ejemplo y presiona Clasificar.</p>
       </section>
@@ -51,7 +52,7 @@ export default function Resultado({ lote }) {
           <h3>Cómo se decidió</h3>
           <ol className="pasos">
             {pasos(items[0]).map(([nombre, detalle, estado], i) => (
-              <li key={nombre} className={estado} style={{ "--i": i }}><strong>{nombre}</strong><span>{detalle}</span></li>
+              <li key={nombre} className={estado} style={{ "--i": i }}><span className="paso-marca"><Icono nombre={estado === "bien" ? "bien" : estado === "alerta" ? "alerta" : "cerrar"} /></span><strong>{nombre}</strong><span>{detalle}</span></li>
             ))}
           </ol>
         </>

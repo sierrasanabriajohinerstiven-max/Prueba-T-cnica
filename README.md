@@ -25,7 +25,7 @@ python clasificar.py ../data/tickets.json salida.json  # además lo guarda en un
 cd backend
 uvicorn app.api:app --reload
 ```
-- `POST /clasificar`: recibe la lista de tickets y devuelve los resultados (y los guarda).
+- `POST /clasificar`: recibe la lista de tickets y devuelve los resultados (y los guarda, salvo con `?guardar=false`).
 - `GET /historial`: últimas clasificaciones guardadas.
 - `PATCH /historial/{registro}`: guarda el área y la prioridad que decide una persona.
 - Documentación interactiva: http://localhost:8000/docs
@@ -38,6 +38,19 @@ cd frontend
 npm install
 npm run dev        # abre http://localhost:5173
 ```
+
+### Roles de práctica
+
+La página simula un sitio de soporte. El rol se elige en Inicio o en el menú:
+
+| Rol | Menús |
+|---|---|
+| Cliente | Crear ticket, Mis tickets |
+| Agente de soporte | Por revisar, Todos los tickets, Pruebas |
+| Líder técnico | Resumen, Todos los tickets, Pruebas |
+
+Son roles de práctica: cambian lo que se ve, pero no hay contraseñas ni permisos en la API.
+Por eso el proyecto es solo para uso local.
 
 ## Cómo funciona
 
@@ -60,8 +73,10 @@ ticket ─► ¿texto vacío? ──sí──► otro / normal / revision=true  
 | `backend/app/esquema.py` | Valores permitidos y resultado de revisión |
 | `backend/app/api.py` | API FastAPI (clasificar, historial y revisión humana) |
 | `backend/app/db.py` | Historial con SQLAlchemy (SQLite o PostgreSQL) |
-| `frontend/src/App.jsx` | Pantalla principal: estado y conexión con la API |
-| `frontend/src/components/` | Formulario, resultado, bandeja con filtros y detalle del ticket |
+| `frontend/src/App.jsx` | Navegación, rol activo y conexión con la API |
+| `frontend/src/pages/` | Una página por menú |
+| `frontend/src/components/` | Menú, formulario, resultado, bandeja y detalle del ticket |
+| `frontend/src/roles.js` | Qué menús ve cada rol |
 | `frontend/src/datos.js` | Categorías, ejemplos y validación del JSON que se carga |
 | `frontend/src/api.js` | Llamadas del frontend al backend |
 

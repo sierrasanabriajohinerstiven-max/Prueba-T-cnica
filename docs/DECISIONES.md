@@ -22,3 +22,8 @@ Cada decisión sigue el formato: contexto → opciones → decisión → razón.
 - **Contexto:** el reto pide un script o un endpoint; se quería también una interfaz web.
 - **Decisión:** `clasificar.py` y `api.py` solo leen la entrada y llaman a `procesar_lote`. La base de datos y React son capas opcionales.
 - **Razón:** la lógica evaluada existe en un solo lugar y se prueba una vez. Si la API o el frontend fallan, el script sigue funcionando.
+
+## D5. Roles de práctica sin inicio de sesión
+- **Contexto:** se quería practicar el recorrido de un ticket como cliente, agente y líder técnico.
+- **Decisión:** el rol se elige en la pantalla y solo cambia los menús; la API no verifica permisos.
+- **Razón:** el reto no pide usuarios y el proyecto corre en local. Para publicarlo habría que agregar inicio de sesión y permisos en la API.
