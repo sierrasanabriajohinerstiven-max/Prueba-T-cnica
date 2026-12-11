@@ -19,14 +19,14 @@ Cada decisión sigue el formato: contexto → opciones → decisión → razón.
 - **Razón:** quien clone el repo lo ejecuta sin instalar nada, y pasar a PostgreSQL es cambiar una variable de entorno, sin tocar código.
 
 ## D4. El script y la API comparten el mismo núcleo
-- **Contexto:** el reto pide un script o un endpoint; se quería también una interfaz web.
+- **Contexto:** el reto pide un script o un endpoint; además quise una interfaz web.
 - **Decisión:** `clasificar.py` y `api.py` solo leen la entrada y llaman a `procesar_lote`. La base de datos y React son capas opcionales.
 - **Razón:** la lógica evaluada existe en un solo lugar y se prueba una vez. Si la API o el frontend fallan, el script sigue funcionando.
 
 ## D5. Páginas en el orden del flujo, sin roles de usuario
-- **Contexto:** una versión anterior tenía roles de práctica (Cliente, Agente, Líder) que escondían páginas. Confundía:
-  "rol" ya significaba las piezas del programa (clasificador, validador) y había que cambiar de rol para probar.
+- **Contexto:** una versión anterior tenía roles de usuario (Cliente, Agente, Líder) que escondían páginas: para
+  probar el flujo completo había que cambiar de rol varias veces, y la navegación no seguía el orden del procesamiento.
 - **Decisión:** 5 páginas numeradas que siguen el viaje del ticket (Paso a paso → Casos del reto → Clasificar →
-  Revisión humana → Historial), sin elegir rol. Cada página tiene un recuadro «En clase lo vimos así».
-- **Razón:** la interfaz cuenta la misma historia que el código y la explicación. No hay usuarios porque el reto no los pide
+  Revisión humana → Historial), sin elegir rol. Cada página explica en un recuadro qué hace y qué endpoint usa.
+- **Razón:** la interfaz sigue el mismo orden que el código, lo que facilita probar y explicar el flujo. No hay usuarios porque el reto no los pide
   y el proyecto es local; para publicarlo habría que agregar inicio de sesión y permisos en la API.

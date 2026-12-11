@@ -1,7 +1,7 @@
 name: Security and quality
 on:
   push:
-    branches: ["claude/inspiring-wright-ov8hye", "feat/**"]
+    branches: ["main"]
   pull_request:
 jobs:
   analyze:

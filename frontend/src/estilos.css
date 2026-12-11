@@ -174,6 +174,6 @@ blockquote { margin: 1rem 0; padding: 1rem; border-radius: 10px; background: var
 .menu-texto { display: grid; line-height: 1.25; }
 .menu-texto small { opacity: .75; font-size: .78rem; font-weight: 400; }
 
-/* Recuadro que conecta la página con la explicación de clase. */
-.en-clase { border-left: 5px solid var(--acento); background: var(--blanco); border-radius: 0 12px 12px 0; padding: .9rem 1.1rem; margin: .8rem 0 1.4rem; display: grid; gap: .3rem; box-shadow: 0 0 0 1px var(--linea); }
-.en-clase strong:first-child { color: var(--acento); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+/* Recuadro "Cómo funciona" al inicio de cada página. */
+.como-funciona { border-left: 5px solid var(--acento); background: var(--blanco); border-radius: 0 12px 12px 0; padding: .9rem 1.1rem; margin: .8rem 0 1.4rem; display: grid; gap: .3rem; box-shadow: 0 0 0 1px var(--linea); }
+.como-funciona > strong { color: var(--acento); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { verRecorrido } from "../api.js";
-import EnClase from "../components/EnClase.jsx";
+import ComoFunciona from "../components/ComoFunciona.jsx";
 import Etiquetas from "../components/Etiquetas.jsx";
 import Icono from "../components/Icono.jsx";
 
@@ -52,12 +52,12 @@ export default function PasoAPaso() {
   return (
     <>
       <h1 tabIndex={-1}>Paso a paso</h1>
-      <EnClase>
-        La recepción del hospital: llega un papelito y pasa por <strong>4 pasos</strong>.
-        ① ¿Está en blanco? → ② el <strong>clasificador</strong> decide categoría y prioridad →
-        ③ el <strong>validador</strong> revisa que esa respuesta esté bien escrita (como un profesor que corrige) →
-        ④ va al área o a <strong>revisión humana</strong>. Aquí ves cada paso con un ticket real. No se guarda nada.
-      </EnClase>
+      <ComoFunciona>
+        Cada ticket pasa por 4 componentes: ① revisión de texto vacío → ② el <strong>clasificador</strong> propone
+        categoría y prioridad → ③ el <strong>validador</strong> comprueba que esa propuesta cumpla el contrato → ④ el ticket
+        va a su área o a <strong>revisión humana</strong>. Aquí se ve lo que registró cada componente
+        (<code>POST /recorrido</code>). No se guarda nada.
+      </ComoFunciona>
 
       <div className="mesa">
         <form className="tarjeta formulario" onSubmit={ver}>

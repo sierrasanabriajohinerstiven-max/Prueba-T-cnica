@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { clasificar } from "../api.js";
-import EnClase from "../components/EnClase.jsx";
+import ComoFunciona from "../components/ComoFunciona.jsx";
 import Icono from "../components/Icono.jsx";
 import { CASOS_RETO, CATEGORIAS, TICKETS_RETO } from "../datos.js";
 
@@ -28,11 +28,10 @@ export default function CasosReto({ onError }) {
   return (
     <>
       <h1 tabIndex={-1}>Casos del reto</h1>
-      <EnClase>
-        Al principio armamos una tabla con lo que <em>debería</em> salir en cada ticket de <code>tickets.json</code>
-        (T01 acceso y normal porque tiene alternativa, T04 ambiguo, T05 vacío…). Aquí se envían los 6 al backend
-        y se compara lo esperado con lo obtenido. No se guarda nada.
-      </EnClase>
+      <ComoFunciona>
+        Envía los 6 tickets de <code>tickets.json</code> al backend y compara el resultado con el esperado
+        según las reglas del reto (<code>POST /clasificar?guardar=false</code>). No se guarda nada.
+      </ComoFunciona>
       <section className="tarjeta">
         <div className="fila">
           <h2 role="status">{casos ? `${aprobados} de ${casos.length} casos correctos` : "Compara lo esperado con lo obtenido"}</h2>
