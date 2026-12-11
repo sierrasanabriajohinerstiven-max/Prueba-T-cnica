@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { verRecorrido } from "../api.js";
+import EnClase from "../components/EnClase.jsx";
 import Etiquetas from "../components/Etiquetas.jsx";
 import Icono from "../components/Icono.jsx";
 
@@ -51,7 +52,12 @@ export default function PasoAPaso() {
   return (
     <>
       <h1 tabIndex={-1}>Paso a paso</h1>
-      <p className="pista">Mira qué hace cada pieza del programa con un ticket. Nada de lo que pruebes aquí se guarda.</p>
+      <EnClase>
+        La recepción del hospital: llega un papelito y pasa por <strong>4 pasos</strong>.
+        ① ¿Está en blanco? → ② el <strong>clasificador</strong> decide categoría y prioridad →
+        ③ el <strong>validador</strong> revisa que esa respuesta esté bien escrita (como un profesor que corrige) →
+        ④ va al área o a <strong>revisión humana</strong>. Aquí ves cada paso con un ticket real. No se guarda nada.
+      </EnClase>
 
       <div className="mesa">
         <form className="tarjeta formulario" onSubmit={ver}>

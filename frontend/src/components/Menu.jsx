@@ -1,28 +1,22 @@
-import { ROLES, RUTAS } from "../roles.js";
+import { RUTAS } from "../rutas.js";
 import Icono from "./Icono.jsx";
 
-const CONEXION = { cargando: "Conectando…", listo: "En línea", caido: "Sin conexión" };
+const CONEXION = { cargando: "Conectando con el backend…", listo: "Backend en línea", caido: "Backend apagado" };
 
-export default function Menu({ rol, ruta, conexion, pendientes, onCambiarRol }) {
-  const enlaces = [["", { nombre: "Inicio", icono: "inicio" }], ...(rol ? ROLES[rol].rutas.map((r) => [r, RUTAS[r]]) : [])];
+export default function Menu({ ruta, conexion, pendientes }) {
   return (
     <header className="menu">
-      <a className="marca" href="#/"><Icono nombre="soporte" />Mesa de soporte</a>
+      <a className="marca" href="#/"><Icono nombre="soporte" />Clasificador de soporte</a>
       <nav aria-label="Principal">
-        {enlaces.map(([clave, { nombre, icono }]) => (
+        {RUTAS.map(({ ruta: clave, nombre, descripcion }, i) => (
           <a key={clave} href={`#/${clave}`} aria-current={ruta === clave ? "page" : undefined}>
-            <Icono nombre={icono} />{nombre}
-            {clave === "revisar" && pendientes > 0 && <b className="contador">{pendientes}</b>}
+            <span className="menu-numero">{i + 1}</span>
+            <span className="menu-texto"><span>{nombre}</span><small>{descripcion}</small></span>
+            {clave === "revision" && pendientes > 0 && <b className="contador">{pendientes}</b>}
           </a>
         ))}
       </nav>
       <div className="menu-pie">
-        <label>Estás practicando como
-          <select value={rol} onChange={(e) => onCambiarRol(e.target.value)}>
-            {!rol && <option value="">Elige un rol</option>}
-            {Object.entries(ROLES).map(([clave, { nombre }]) => <option key={clave} value={clave}>{nombre}</option>)}
-          </select>
-        </label>
         <span className={`conexion ${conexion}`} role="status">{CONEXION[conexion]}</span>
       </div>
     </header>

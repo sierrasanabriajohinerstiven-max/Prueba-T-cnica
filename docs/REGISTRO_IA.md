@@ -41,3 +41,12 @@ Para cada intercambio: qué pedí, qué propuso la IA, qué conservé / ajusté 
      en "Por revisar" y lo asigna, y el Líder lo ve en el Resumen. Sin errores en la consola.
   3. En "Pruebas → Casos del reto" la página muestra **6 de 6 casos correctos**.
   4. El ejemplo "Fallo simulado" muestra que el validador rechaza la respuesta preparada y el ticket va a una persona.
+
+## Intercambio 5: simplificar el frontend
+- **Problema:** al usar la versión con roles (Cliente, Agente, Líder) me perdí: "rol" ya significaba las piezas
+  del programa, había que elegir un rol para ver cada página y nada seguía el orden de la explicación.
+- **Pedí:** arreglarlo para que se parezca a lo que estudié.
+- **Decidí:** quitar los roles y dejar 5 páginas numeradas en el orden del flujo, cada una con un recuadro
+  «En clase lo vimos así». Se conservó la parte útil del otro chat (bandeja, detalle, revisión humana, casos del reto).
+- **Verifiqué:** recorrí las 5 páginas en orden en el navegador: 6 de 6 casos correctos; al clasificar los 6 tickets,
+  la página 4 mostró 2 por revisar (T04 y T05); al decidir uno quedó 1. Sin errores en la consola. 20 pruebas en verde.

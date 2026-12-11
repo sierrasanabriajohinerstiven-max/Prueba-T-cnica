@@ -23,7 +23,10 @@ Cada decisión sigue el formato: contexto → opciones → decisión → razón.
 - **Decisión:** `clasificar.py` y `api.py` solo leen la entrada y llaman a `procesar_lote`. La base de datos y React son capas opcionales.
 - **Razón:** la lógica evaluada existe en un solo lugar y se prueba una vez. Si la API o el frontend fallan, el script sigue funcionando.
 
-## D5. Roles de práctica sin inicio de sesión
-- **Contexto:** se quería practicar el recorrido de un ticket como cliente, agente y líder técnico.
-- **Decisión:** el rol se elige en la pantalla y solo cambia los menús; la API no verifica permisos.
-- **Razón:** el reto no pide usuarios y el proyecto corre en local. Para publicarlo habría que agregar inicio de sesión y permisos en la API.
+## D5. Páginas en el orden del flujo, sin roles de usuario
+- **Contexto:** una versión anterior tenía roles de práctica (Cliente, Agente, Líder) que escondían páginas. Confundía:
+  "rol" ya significaba las piezas del programa (clasificador, validador) y había que cambiar de rol para probar.
+- **Decisión:** 5 páginas numeradas que siguen el viaje del ticket (Paso a paso → Casos del reto → Clasificar →
+  Revisión humana → Historial), sin elegir rol. Cada página tiene un recuadro «En clase lo vimos así».
+- **Razón:** la interfaz cuenta la misma historia que el código y la explicación. No hay usuarios porque el reto no los pide
+  y el proyecto es local; para publicarlo habría que agregar inicio de sesión y permisos en la API.

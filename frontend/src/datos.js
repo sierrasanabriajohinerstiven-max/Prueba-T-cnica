@@ -25,8 +25,6 @@ export const CASOS_RETO = [
 ];
 export const TICKETS_RETO = CASOS_RETO.map(({ id, texto }) => ({ id, texto }));
 
-// Los tickets creados por el rol Cliente llevan este prefijo.
-export const PREFIJO_CLIENTE = "CLI-";
 export const nuevoId = (prefijo) => `${prefijo}${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
 
 // SQLite devuelve la fecha UTC sin zona horaria; se agrega para mostrar la hora local.

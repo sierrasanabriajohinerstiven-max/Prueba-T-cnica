@@ -40,20 +40,17 @@ npm install
 npm run dev        # abre http://localhost:5173
 ```
 
-### Roles de práctica
+### Las páginas (en el orden del viaje de un ticket)
 
-La página simula un sitio de soporte. El rol se elige en Inicio o en el menú:
+| # | Página | Qué muestra |
+|---|---|---|
+| 1 | Paso a paso | Qué hace cada pieza (vacío, clasificador, validador, resultado) con UN ticket |
+| 2 | Casos del reto | Los 6 tickets de `tickets.json`: esperado vs. obtenido |
+| 3 | Clasificar tickets | Uno o varios tickets; se guardan en la base de datos |
+| 4 | Revisión humana | Los tickets con `revision: true`; una persona decide el área |
+| 5 | Historial | Todo lo guardado, con un resumen |
 
-| Rol | Menús |
-|---|---|
-| Cliente | Crear ticket, Mis tickets |
-| Agente de soporte | Por revisar, Todos los tickets, Pruebas |
-| Líder técnico | Resumen, Todos los tickets, Pruebas |
-
-![Paso a paso: cada pieza del programa con un ticket](docs/captura-paso-a-paso.png)
-
-Son roles de práctica: cambian lo que se ve, pero no hay contraseñas ni permisos en la API.
-Por eso el proyecto es solo para uso local.
+No hay usuarios ni contraseñas: el proyecto es solo para uso local.
 
 ## Cómo funciona
 
@@ -76,10 +73,10 @@ ticket ─► ¿texto vacío? ──sí──► otro / normal / revision=true  
 | `backend/app/esquema.py` | Valores permitidos y resultado de revisión |
 | `backend/app/api.py` | API FastAPI (clasificar, historial y revisión humana) |
 | `backend/app/db.py` | Historial con SQLAlchemy (SQLite o PostgreSQL) |
-| `frontend/src/App.jsx` | Navegación, rol activo y conexión con la API |
+| `frontend/src/App.jsx` | Navegación y conexión con la API |
 | `frontend/src/pages/` | Una página por menú |
-| `frontend/src/components/` | Menú, formulario, resultado, bandeja y detalle del ticket |
-| `frontend/src/roles.js` | Qué menús ve cada rol |
+| `frontend/src/components/` | Menú, formulario, resultado, bandeja, detalle del ticket y recuadro «En clase» |
+| `frontend/src/rutas.js` | Las 5 páginas, en orden |
 | `frontend/src/datos.js` | Categorías, ejemplos y validación del JSON que se carga |
 | `frontend/src/pages/PasoAPaso.jsx` | Muestra lo que hizo cada pieza con un ticket (`POST /recorrido`) |
 | `frontend/src/api.js` | Llamadas del frontend al backend |

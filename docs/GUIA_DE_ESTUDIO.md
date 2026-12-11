@@ -87,35 +87,32 @@ Truco: **Regla → Ejemplo → Consecuencia → Qué haría.**
 
 ---
 
-## El frontend nuevo: roles de práctica
+## El frontend: 5 páginas en el orden de la clase
 
-Ojo: estos "roles" son **personas que usan la página**. No confundir con las piezas del programa
-(clasificador, validador…). La cocina sigue igual; solo cambió el salón.
+Ya no hay roles de usuario (se quitaron porque confundían con las piezas del programa).
+El menú está numerado y sigue el viaje del ticket:
 
-| Rol en la página | Qué hace | Qué pieza del backend usa |
-|---|---|---|
-| **Cliente** | Escribe su problema (Crear ticket) y ve en qué va (Mis tickets) | `POST /clasificar` → el flujo completo |
-| **Agente de soporte** | Abre los tickets **Por revisar** y decide el área | `PATCH /historial/{registro}`: es la **revisión humana** hecha pantalla |
-| **Líder técnico** | Ve cifras en el **Resumen** | `GET /historial` |
-| Agente y Líder | **Pruebas**: compara los 6 casos del reto y muestra "Cómo se decidió" | `POST /clasificar?guardar=false` (no guarda nada) |
+| # | Página | En clase | Qué pieza del backend usa |
+|---|---|---|---|
+| 1 | Paso a paso | Los 4 pasos de la recepción, con UN papelito | `POST /recorrido` |
+| 2 | Casos del reto | La tabla de respuestas esperadas del principio | `POST /clasificar?guardar=false` |
+| 3 | Clasificar tickets | La recepción con muchos papelitos (el lote) | `POST /clasificar` (guarda) |
+| 4 | Revisión humana | El **supervisor**: los `revision: true` | `PATCH /historial/{registro}` |
+| 5 | Historial | La **libreta** del restaurante (base de datos) | `GET /historial` |
 
-**Idea clave para la entrevista:** el `revision: true` del reto ahora tiene un lugar real: la bandeja
-"Por revisar". Una persona decide, y su decisión pasa por el **mismo reglamento** (`esquema.py`)
-que usa el validador.
-
-**Los roles no son seguridad:** no hay contraseñas; solo cambian los menús. Por eso es solo para uso local
-(decisión D5). Si te preguntan "¿cómo lo harías seguro?": inicio de sesión y permisos verificados en la API.
+**Práctica sugerida:** clasifica en la página 3 los 6 tickets del reto → en la 4 aparecen T04 y T05 →
+abre uno y decide el área → en la 5 ves que salió de revisión.
 
 **Preguntas de repaso**
-1. En "Pruebas", el paso "Validador: No aprobó la respuesta" aparece con el ejemplo "Fallo simulado". ¿Por qué?
-2. ¿Por qué el modo de prueba usa `guardar=false`?
-3. Si alguien cambia el rol a "Líder" en la página, ¿puede la API impedirle asignar tickets? ¿Por qué?
+1. ¿Por qué en la página 4 aparecen T04 y T05 y no T01?
+2. ¿Por qué las páginas 1 y 2 no guardan nada en la base de datos?
+3. Cuando la persona decide en la página 4, ¿quién revisa que la categoría que eligió sea válida?
 
 ---
 
 ## Página "Paso a paso": ver cada movimiento
 
-Menú **Paso a paso** (en los tres roles). Escribes un mensaje y ves una tarjeta por pieza, en orden:
+Página **1. Paso a paso** (la primera que se abre). Escribes un mensaje y ves una tarjeta por pieza, en orden:
 
 | # | Pieza | Archivo | Qué te muestra |
 |---|---|---|---|
