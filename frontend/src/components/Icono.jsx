@@ -15,6 +15,7 @@ const TRAZOS = {
   alerta: "M12 3 2 20h20L12 3ZM12 10v4M12 17.2v.1",
   bien: "M4 12.5 9.5 18 20 6.5",
   cerrar: "M6 6l12 12M18 6 6 18",
+  pasos: "M5 4h4v4H5V4ZM15 10h4v4h-4v-4ZM5 16h4v4H5v-4ZM9 6h3a2 2 0 0 1 2 2v2M15 14v2a2 2 0 0 1-2 2H9",
   soporte: "M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4v-5ZM17 14h3v5h-3v-5ZM18 19a4 4 0 0 1-4 2.5h-2",
 };
 

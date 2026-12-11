@@ -3,21 +3,6 @@ import { descargarJson } from "../datos.js";
 import Etiquetas from "./Etiquetas.jsx";
 import Icono from "./Icono.jsx";
 
-function pasos({ texto, resultado }) {
-  const vacio = !texto?.trim();
-  const fallo = resultado.motivo.startsWith("Fallo del clasificador");
-  const destino = resultado.revision ? ["Destino", "Una persona", "alerta"] : ["Destino", "Área asignada", "bien"];
-  if (vacio) {
-    return [["Mensaje", "Está vacío", "alerta"], ["Clasificador", "No se usó", "omitido"], ["Validador", "No se usó", "omitido"], destino];
-  }
-  return [
-    ["Mensaje", "Recibido", "bien"],
-    ["Clasificador", "Ejecutado", "bien"],
-    ["Validador", fallo ? "No aprobó la respuesta" : "Aprobó la respuesta", fallo ? "alerta" : "bien"],
-    destino,
-  ];
-}
-
 export default function Resultado({ lote }) {
   const seccion = useRef(null);
 
@@ -49,12 +34,7 @@ export default function Resultado({ lote }) {
         <>
           <Etiquetas ticket={items[0].resultado} />
           <p className="motivo">{items[0].resultado.motivo}</p>
-          <h3>Cómo se decidió</h3>
-          <ol className="pasos">
-            {pasos(items[0]).map(([nombre, detalle, estado], i) => (
-              <li key={nombre} className={estado} style={{ "--i": i }}><span className="paso-marca"><Icono nombre={estado === "bien" ? "bien" : estado === "alerta" ? "alerta" : "cerrar"} /></span><strong>{nombre}</strong><span>{detalle}</span></li>
-            ))}
-          </ol>
+          <a href="#/paso-a-paso">Ver qué hizo cada pieza, paso a paso →</a>
         </>
       ) : (
         <>

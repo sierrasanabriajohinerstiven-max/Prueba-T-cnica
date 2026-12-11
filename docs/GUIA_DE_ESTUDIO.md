@@ -110,3 +110,33 @@ que usa el validador.
 1. En "Pruebas", el paso "Validador: No aprobó la respuesta" aparece con el ejemplo "Fallo simulado". ¿Por qué?
 2. ¿Por qué el modo de prueba usa `guardar=false`?
 3. Si alguien cambia el rol a "Líder" en la página, ¿puede la API impedirle asignar tickets? ¿Por qué?
+
+---
+
+## Página "Paso a paso": ver cada movimiento
+
+Menú **Paso a paso** (en los tres roles). Escribes un mensaje y ves una tarjeta por pieza, en orden:
+
+| # | Pieza | Archivo | Qué te muestra |
+|---|---|---|---|
+| 1 | Revisión de vacío | `procesador.py` | Si tiene texto o va directo a revisión |
+| 2 | Clasificador | `clasificadores.py` | El JSON **crudo** que respondió, antes de revisarlo |
+| 3 | Validador | `validador.py` | Los **4 puntos**, cada uno con ✓ o ✗ y el porqué |
+| 4 | Resultado | `procesador.py` | El JSON final y si va al área o a una persona |
+
+No es una animación inventada: el backend (`POST /recorrido`) ejecuta el **mismo** `procesar_ticket`
+de siempre y cada pieza anota lo que hizo.
+
+**Recorridos para practicar**
+
+| Ejemplo / clasificador | 1 Vacío | 2 Clasificador | 3 Validador | 4 Resultado |
+|---|---|---|---|---|
+| Claro y urgente | ✓ | ✓ | ✓ los 4 puntos | Área (falla técnica, alta) |
+| Vacío | ⚠ vacío | No se usó | No se usó | Revisión humana |
+| Respuesta inválida | ✓ | ✓ responde `"urgente"` | ⚠ 3 puntos fallan | Revisión humana |
+| Roto: no responde | ✓ | ⚠ error | No se usó | Revisión humana |
+
+**Preguntas de repaso**
+1. Con "Vacío", ¿por qué las tarjetas 2 y 3 dicen "No se usó"?
+2. Con "Respuesta inválida", ¿cuál de los 4 puntos sí pasa? ¿Por qué igual se rechaza?
+3. Con "Roto: no responde", ¿por qué el validador no se usa?

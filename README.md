@@ -26,6 +26,7 @@ cd backend
 uvicorn app.api:app --reload
 ```
 - `POST /clasificar`: recibe la lista de tickets y devuelve los resultados (y los guarda, salvo con `?guardar=false`).
+- `POST /recorrido`: clasifica un ticket y devuelve lo que hizo cada pieza (no guarda).
 - `GET /historial`: últimas clasificaciones guardadas.
 - `PATCH /historial/{registro}`: guarda el área y la prioridad que decide una persona.
 - Documentación interactiva: http://localhost:8000/docs
@@ -49,7 +50,7 @@ La página simula un sitio de soporte. El rol se elige en Inicio o en el menú:
 | Agente de soporte | Por revisar, Todos los tickets, Pruebas |
 | Líder técnico | Resumen, Todos los tickets, Pruebas |
 
-![Página de pruebas: cómo se decidió un ticket](docs/captura-pruebas.png)
+![Paso a paso: cada pieza del programa con un ticket](docs/captura-paso-a-paso.png)
 
 Son roles de práctica: cambian lo que se ve, pero no hay contraseñas ni permisos en la API.
 Por eso el proyecto es solo para uso local.
@@ -80,6 +81,7 @@ ticket ─► ¿texto vacío? ──sí──► otro / normal / revision=true  
 | `frontend/src/components/` | Menú, formulario, resultado, bandeja y detalle del ticket |
 | `frontend/src/roles.js` | Qué menús ve cada rol |
 | `frontend/src/datos.js` | Categorías, ejemplos y validación del JSON que se carga |
+| `frontend/src/pages/PasoAPaso.jsx` | Muestra lo que hizo cada pieza con un ticket (`POST /recorrido`) |
 | `frontend/src/api.js` | Llamadas del frontend al backend |
 
 ## Modo de IA: simulación local

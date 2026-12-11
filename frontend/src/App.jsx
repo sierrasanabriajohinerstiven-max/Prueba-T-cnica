@@ -6,6 +6,7 @@ import { PREFIJO_CLIENTE, nuevoId } from "./datos.js";
 import CrearTicket from "./pages/CrearTicket.jsx";
 import Inicio from "./pages/Inicio.jsx";
 import MisTickets from "./pages/MisTickets.jsx";
+import PasoAPaso from "./pages/PasoAPaso.jsx";
 import Pruebas from "./pages/Pruebas.jsx";
 import Resumen from "./pages/Resumen.jsx";
 import Tickets from "./pages/Tickets.jsx";
@@ -97,6 +98,7 @@ export default function App() {
       case "mis-tickets": return <MisTickets tickets={tickets} />;
       case "resumen": return <Resumen tickets={tickets} />;
       case "pruebas": return <Pruebas onError={setError} />;
+      case "paso-a-paso": return <PasoAPaso />;
       default: return <Tickets tickets={tickets} soloRevision={ruta === "revisar"} onAbrir={setAbierto} />;
     }
   }

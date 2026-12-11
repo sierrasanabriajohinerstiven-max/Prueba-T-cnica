@@ -5,6 +5,7 @@ const PRACTICA = [
   ["Crea un ticket", "Entra como Cliente y cuenta un problema poco claro, por ejemplo: «me sale un aviso»."],
   ["Asígnalo", "Cambia a Agente, abre el ticket en Por revisar y elige el área."],
   ["Mira el resultado", "Cambia a Líder técnico y revisa el Resumen."],
+  ["Mira por dentro", "Abre Paso a paso y sigue un ticket por el clasificador y el validador."],
 ];
 
 export default function Inicio({ rol, onElegir }) {
