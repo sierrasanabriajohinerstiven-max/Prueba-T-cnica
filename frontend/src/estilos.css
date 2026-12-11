@@ -152,21 +152,6 @@ blockquote { margin: 1rem 0; padding: 1rem; border-radius: 10px; background: var
 }
 @keyframes entrar { from { opacity: 0; translate: 0 12px; } }
 
-/* Paso a paso: una tarjeta por pieza del programa, en orden. */
-.recorrido { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
-.paso { position: relative; display: grid; gap: .6rem; border-left: 5px solid var(--tinta); animation: entrar .4s calc(var(--i) * .35s) backwards; }
-.paso:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.45rem; color: var(--borde); font-weight: 700; }
-.paso.alerta { border-left-color: var(--acento); }
-.paso.omitido { border-left-color: var(--linea); opacity: .7; }
-.paso-titulo { display: flex; align-items: center; gap: .6rem; font-size: 1.05rem; }
-.paso-numero { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--tinta); color: var(--blanco); font-size: .85rem; font-weight: 700; }
-.paso pre { margin: 0; background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: .7rem .9rem; overflow-x: auto; }
-.puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.puntos li { display: flex; align-items: center; gap: .5rem; }
-.puntos li.alerta { color: var(--acento); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .paso { animation: none; } }
-.puntos li { align-items: flex-start; }
-.puntos li .icono { margin-top: .15em; }
 
 /* Menú numerado: el orden es el viaje del ticket. */
 .menu nav a { align-items: flex-start; }
@@ -177,3 +162,48 @@ blockquote { margin: 1rem 0; padding: 1rem; border-radius: 10px; background: var
 /* Recuadro "Cómo funciona" al inicio de cada página. */
 .como-funciona { border-left: 5px solid var(--acento); background: var(--blanco); border-radius: 0 12px 12px 0; padding: .9rem 1.1rem; margin: .8rem 0 1.4rem; display: grid; gap: .3rem; box-shadow: 0 0 0 1px var(--linea); }
 .como-funciona > strong { color: var(--acento); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Paso a paso interactivo */
+.formulario + .tarjeta { margin-top: 1.2rem; }
+.paso-numero { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--tinta); color: var(--blanco); font-size: .85rem; font-weight: 700; flex: none; }
+.mapa { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; }
+.mapa li { position: relative; }
+.mapa li:not(:last-child)::after { content: "→"; position: absolute; right: -1.25rem; top: 50%; translate: 0 -50%; color: var(--borde); font-weight: 700; }
+.nodo { width: 100%; height: 100%; display: grid; justify-items: start; gap: .35rem; text-align: left; padding: .9rem; border-radius: 12px; border: 2px solid var(--linea); background: var(--blanco); transition: border-color .2s, background-color .2s, transform .2s; }
+.nodo small { color: var(--suave); line-height: 1.3; }
+.nodo:hover { border-color: var(--borde); transform: translateY(-2px); }
+.nodo.pendiente { opacity: .85; }
+.nodo.ok { border-color: var(--tinta); }
+.nodo.alerta { border-color: var(--acento); }
+.nodo.alerta .paso-numero { background: var(--acento); }
+.nodo.omitido { border-style: dashed; opacity: .6; }
+.nodo.elegido { background: var(--tono); }
+.nodo.actual { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 25%, transparent); }
+.nodo-estado { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 700; }
+.nodo.alerta .nodo-estado { color: var(--acento); }
+.controles { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: 1.2rem 0 0; }
+.controles .principal { padding: .6rem 1.1rem; }
+.panel-pieza { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--linea); }
+.panel-columna { display: grid; gap: .6rem; align-content: start; min-width: 0; }
+.en-este { background: var(--fondo); border-radius: 12px; padding: 1rem; }
+.ejemplos { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.ejemplos li { display: grid; gap: .1rem; padding: .5rem .7rem; background: var(--fondo); border-radius: 8px; }
+.ejemplos li span { color: var(--suave); font-size: .92rem; }
+.panel-pieza pre { margin: 0; background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px; padding: .7rem .9rem; overflow-x: auto; }
+.alerta-texto { color: var(--acento); font-weight: 600; }
+.puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.puntos button { display: flex; align-items: flex-start; gap: .5rem; text-align: left; width: 100%; padding: .35rem .5rem; border-radius: 8px; }
+.puntos button:hover { background: var(--tono); }
+.puntos button .icono { margin-top: .15em; }
+.puntos button.alerta { color: var(--acento); font-weight: 600; }
+.regla-ejemplo { margin: .2rem 0 .4rem 2.2rem; font-size: .9rem; }
+/* Globo de ayuda: aparece al pasar el mouse o con el teclado. */
+.ayuda { position: relative; display: inline-flex; }
+.globo { position: absolute; bottom: calc(100% + .5rem); left: 50%; translate: -50% 4px; width: max-content; max-width: 240px; background: var(--tinta); color: var(--blanco); font-size: .82rem; line-height: 1.35; padding: .45rem .65rem; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .15s, translate .15s; z-index: 5; }
+.ayuda:hover .globo, .ayuda:focus-within .globo { opacity: 1; translate: -50% 0; }
+.chips button[aria-pressed=true] { background: var(--tinta); color: var(--blanco); border-color: var(--tinta); }
+@media (max-width: 900px) {
+  .mapa { grid-template-columns: 1fr 1fr; }
+  .mapa li:nth-child(2)::after { content: none; }
+  .panel-pieza { grid-template-columns: 1fr; }
+}

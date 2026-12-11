@@ -79,6 +79,12 @@ Todos los clasificadores pasan por el mismo validador:
   - `"preparada"`: respuesta construida para probar el rechazo del validador (inválida).
 - `ClasificadorRoto`: falla a propósito (salida inválida o excepción) para probar el aislamiento del lote.
 
+**Reproducir una salida válida y una fallida:**
+- Con pruebas: `python -m pytest -v -k "respuestas_guardadas or fallo"` (desde `backend/`).
+- En la interfaz, página **Paso a paso**: el ejemplo «Respuesta del chat» usa la respuesta real y el validador la
+  aprueba; «Respuesta inválida» usa la preparada y el validador la rechaza en el paso 3. Las opciones
+  «Responde mal» y «No responde» simulan un clasificador que falla.
+
 ## Pruebas
 
 ```bash
