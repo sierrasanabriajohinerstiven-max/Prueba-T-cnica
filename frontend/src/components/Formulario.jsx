@@ -2,7 +2,7 @@ import { useState } from "react";
 import { EJEMPLOS, TICKETS_RETO, leerTickets, nuevoId } from "../datos.js";
 
 export default function Formulario({ cargando, onEnviar, onError }) {
-  const [modo, setModo] = useState("mensaje");
+  const [modo, setModo] = useState("lote");
   const [texto, setTexto] = useState("");
   const [json, setJson] = useState("");
   const [arrastrando, setArrastrando] = useState(false);
@@ -11,7 +11,7 @@ export default function Formulario({ cargando, onEnviar, onError }) {
     e.preventDefault();
     if (cargando) return;
     if (modo === "mensaje") {
-      onEnviar([{ id: nuevoId("PRUEBA-"), texto }]);
+      onEnviar([{ id: nuevoId("M-"), texto }]);
       return;
     }
     try {
@@ -36,20 +36,22 @@ export default function Formulario({ cargando, onEnviar, onError }) {
   return (
     <form className="tarjeta formulario" onSubmit={enviar}>
       <div className="pestanas" role="group" aria-label="Forma de envío">
+        <button type="button" aria-pressed={modo === "lote"} onClick={() => setModo("lote")}>Archivo JSON</button>
         <button type="button" aria-pressed={modo === "mensaje"} onClick={() => setModo("mensaje")}>Un mensaje</button>
-        <button type="button" aria-pressed={modo === "lote"} onClick={() => setModo("lote")}>Varios tickets</button>
       </div>
 
       {modo === "mensaje" ? (
         <>
-          <label htmlFor="texto">¿Qué problema reporta el cliente?</label>
+          <label htmlFor="texto">Mensaje del cliente</label>
           <textarea id="texto" rows={5} value={texto} placeholder="Ej.: No puedo iniciar sesión desde esta mañana…"
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={(e) => (e.ctrlKey || e.metaKey) && e.key === "Enter" && enviar(e)} />
-          <p className="pista">O prueba con un ejemplo:</p>
-          <div className="chips">
+          <div className="chips" aria-label="Ejemplos">
             {EJEMPLOS.map((ej) => (
-              <button type="button" key={ej.nombre} onClick={() => setTexto(ej.texto)}>{ej.nombre}</button>
+              <span className="ayuda" key={ej.nombre}>
+                <button type="button" onClick={() => setTexto(ej.texto)}>{ej.nombre}</button>
+                <span className="globo" role="tooltip">«{ej.texto}»</span>
+              </span>
             ))}
           </div>
         </>
@@ -59,14 +61,17 @@ export default function Formulario({ cargando, onEnviar, onError }) {
             onDragOver={(e) => { e.preventDefault(); setArrastrando(true); }}
             onDragLeave={() => setArrastrando(false)}
             onDrop={(e) => { e.preventDefault(); setArrastrando(false); cargarArchivo(e.dataTransfer.files[0]); }}>
-            <strong>Arrastra un archivo JSON</strong> o haz clic para elegirlo
+            <strong>Arrastra tickets.json</strong> o haz clic para elegirlo
             <input type="file" accept=".json,application/json" onChange={(e) => { cargarArchivo(e.target.files[0]); e.target.value = ""; }} />
           </label>
-          <div className="chips">
-            <button type="button" onClick={() => { setJson(JSON.stringify(TICKETS_RETO, null, 2)); onError(""); }}>Cargar los 6 tickets del reto</button>
+          <div className="fila">
+            <label htmlFor="json">Contenido: lista de tickets con <code>id</code> y <code>texto</code></label>
+            <span className="ayuda">
+              <button type="button" className="enlace" onClick={() => { setJson(JSON.stringify(TICKETS_RETO, null, 2)); onError(""); }}>Usar data/tickets.json</button>
+              <span className="globo" role="tooltip">Carga los 6 tickets de ejemplo. Ej.: {"{"}"id": "T01", "texto": "No puedo iniciar sesión…"{"}"}</span>
+            </span>
           </div>
-          <label htmlFor="json">Contenido</label>
-          <textarea id="json" className="codigo" rows={6} value={json} spellCheck="false"
+          <textarea id="json" className="codigo" rows={8} value={json} spellCheck="false"
             placeholder='[{ "id": "T01", "texto": "…" }]' onChange={(e) => setJson(e.target.value)} />
         </>
       )}

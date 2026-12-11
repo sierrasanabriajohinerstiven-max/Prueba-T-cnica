@@ -3,7 +3,7 @@ Documentación interactiva en http://localhost:8000/docs
 """
 
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import Body, FastAPI, HTTPException, Path as Ruta, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,9 +11,9 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, BeforeValidator, Field, field_validator
 
 from app import db
-from app.clasificadores import ClasificadorRespuestasGuardadas, ClasificadorRoto
+from app.clasificadores import ClasificadorRespuestasGuardadas
 from app.esquema import CATEGORIAS, PRIORIDADES
-from app.procesador import procesar_lote, procesar_ticket
+from app.procesador import procesar_lote
 
 RESPUESTAS = Path(__file__).parent.parent / "simulacion" / "respuestas.json"
 
@@ -52,12 +52,6 @@ class Decision(BaseModel):
         return valor
 
 
-class PedidoRecorrido(BaseModel):
-    texto: Annotated[str, Limpio, Field(max_length=5000)] = ""
-    # "roto_invalida" y "roto_error" simulan una IA que falla, para ver al validador y al except en acción.
-    clasificador: Literal["simulado", "roto_invalida", "roto_error"] = "simulado"
-
-
 app = FastAPI(title="Clasificador de soporte")
 # Permite que el frontend (React, en otro puerto) llame a esta API.
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -76,19 +70,6 @@ def clasificar(tickets: Annotated[list[Ticket], Body(min_length=1, max_length=20
     if guardar:
         db.guardar(entrada, resultados)
     return resultados
-
-
-@app.post("/recorrido")
-def ver_recorrido(pedido: PedidoRecorrido) -> dict:
-    """Clasifica UN ticket y devuelve lo que hizo cada pieza. No guarda nada."""
-    elegido = {
-        "simulado": clasificador,
-        "roto_invalida": ClasificadorRoto("invalida"),
-        "roto_error": ClasificadorRoto("error"),
-    }[pedido.clasificador]
-    pasos = []
-    resultado = procesar_ticket({"id": "PASO-A-PASO", "texto": pedido.texto}, elegido, recorrido=pasos)
-    return {"resultado": resultado, "pasos": pasos}
 
 
 @app.get("/historial")

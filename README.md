@@ -4,7 +4,7 @@ Prototipo local que, para cada ticket de soporte, sugiere el área (`acceso`, `f
 `falla_tecnica`, `otro`), la prioridad y si necesita revisión humana.
 Reto técnico ST&T / Práctica SENA.
 
-![Flujo de clasificación: qué hace cada componente con un ticket](docs/captura-flujo.png)
+![Clasificación de data/tickets.json en la interfaz web](docs/captura.png)
 
 ## Ejecución
 
@@ -30,7 +30,6 @@ uvicorn app.api:app --reload      # documentación en http://localhost:8000/docs
 | Endpoint | Uso |
 |---|---|
 | `POST /clasificar` | Clasifica una lista de tickets y la guarda (`?guardar=false` para no guardar) |
-| `POST /recorrido` | Clasifica un ticket y devuelve lo que hizo cada componente (no guarda) |
 | `GET /historial` | Últimas clasificaciones guardadas |
 | `PATCH /historial/{registro}` | Registra el área y la prioridad que decide una persona |
 
@@ -62,10 +61,11 @@ ticket ─► ¿texto vacío? ──sí──► otro / normal / revision=true  
 | `backend/app/api.py` | API FastAPI con validación y límites de entrada |
 | `backend/app/db.py` | Persistencia con SQLAlchemy (SQLite por defecto, PostgreSQL por configuración) |
 | `backend/clasificar.py` | Script de línea de comandos sobre el mismo núcleo |
-| `frontend/src/` | React: 5 páginas en el orden del flujo, cliente de la API en `api.js` |
+| `frontend/src/` | React: clasificar, revisión humana e historial; cliente de la API en `api.js` |
 
-La interfaz tiene 5 páginas: **Flujo de clasificación** (qué hace cada componente con un ticket, con ejemplos al pasar el mouse),
-**Casos del reto** (esperado vs. obtenido), **Clasificar tickets**, **Revisión humana** e **Historial**.
+La interfaz tiene 3 páginas: **Clasificar** (archivo JSON o un mensaje; muestra la salida en el mismo orden
+y permite descargarla), **Revisión humana** (una persona asigna área y prioridad a los tickets dudosos) e
+**Historial**. Al pasar el mouse por una categoría, prioridad o revisión se ve qué significa con un ejemplo.
 No tiene autenticación: es un prototipo de uso local.
 
 ## Modo de IA: simulación local
@@ -81,9 +81,9 @@ Todos los clasificadores pasan por el mismo validador:
 
 **Reproducir una salida válida y una fallida:**
 - Con pruebas: `python -m pytest -v -k "respuestas_guardadas or fallo"` (desde `backend/`).
-- En la interfaz, página **Flujo de clasificación**: el ejemplo «Respuesta del chat» usa la respuesta real y el validador la
-  aprueba; «Respuesta inválida» usa la preparada y el validador la rechaza. Las opciones
-  «Responde mal» y «No responde» simulan un clasificador que falla.
+- En la interfaz, **Clasificar → Un mensaje**: el ejemplo «Respuesta del chat» usa la respuesta real y el validador
+  la aprueba (`falla_tecnica`, `alta`); «Respuesta inválida» usa la preparada y el validador la rechaza
+  (`otro`, `normal`, revisión humana, con el motivo del rechazo).
 
 ## Pruebas
 
@@ -99,8 +99,8 @@ python -m pytest -v
 | 3 | Texto vacío | T05: `"   "` | `otro`, `normal`, `revision: true`, sin llamar al clasificador |
 | 4 | Fallo del clasificador | Lote de 2 tickets con `ClasificadorRoto` | Ambos en revisión, mismo orden, ninguno perdido |
 
-Además hay pruebas de la API (persistencia, revisión humana, límites de entrada, recorrido por componente)
-y de las respuestas guardadas. 20 pruebas en total.
+Además hay pruebas de la API (persistencia, revisión humana, límites de entrada) y de las respuestas
+guardadas. 15 pruebas en total.
 
 ## Decisión técnica: separar el validador del clasificador
 

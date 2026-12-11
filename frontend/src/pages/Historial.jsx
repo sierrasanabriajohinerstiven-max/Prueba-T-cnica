@@ -1,5 +1,4 @@
 import Bandeja from "../components/Bandeja.jsx";
-import ComoFunciona from "../components/ComoFunciona.jsx";
 import { CATEGORIAS } from "../datos.js";
 
 export default function Historial({ tickets, onAbrir }) {
@@ -12,18 +11,17 @@ export default function Historial({ tickets, onAbrir }) {
   ];
   return (
     <>
-      <h1 tabIndex={-1}>Historial</h1>
-      <ComoFunciona>
-        Todas las clasificaciones guardadas en la base de datos (SQLite por defecto) con un resumen.
-        Abre un ticket para ver su motivo.
-      </ComoFunciona>
+      <header className="encabezado">
+        <h1 tabIndex={-1}>Historial</h1>
+        <p className="pista">Todas las clasificaciones guardadas. Abre un ticket para ver el detalle.</p>
+      </header>
       <dl className="cifras">
         {cifras.map(([nombre, total]) => <div className="tarjeta" key={nombre}><dt>{nombre}</dt><dd>{total}</dd></div>)}
       </dl>
       <p className="pista">
         Por área: {Object.entries(CATEGORIAS).map(([clave, { nombre }]) => `${nombre} ${tickets.filter((t) => t.categoria === clave).length}`).join(" · ")}
       </p>
-      <Bandeja tickets={tickets} onAbrir={onAbrir} vacio="Todavía no hay tickets. Clasifica algunos en «Clasificar tickets»." />
+      <Bandeja tickets={tickets} onAbrir={onAbrir} vacio="Todavía no hay tickets clasificados." />
     </>
   );
 }

@@ -16,8 +16,8 @@ de una vez, sino que lo construimos por partes y en cada una yo tomaba la decisi
 4. **Construir y verificar por partes.** Cada componente se probó antes de seguir: pruebas automáticas, ejecución
    del script y revisión de la interfaz en el navegador.
 5. **Corregir lo que no funcionaba.** Cuando una propuesta no servía, la cambié. Por ejemplo, una versión de la
-   interfaz con roles de usuario hacía difícil seguir el flujo, así que la reorganicé en páginas que siguen el
-   orden del procesamiento.
+   interfaz con roles de usuario hacía difícil seguir el flujo, y otra tenía páginas pensadas para aprender más
+   que para usar el sistema; la dejé en tres páginas que cubren lo que pide el reto.
 
 ## Intercambio documentado: respuesta real de un chat de IA
 
@@ -44,5 +44,5 @@ de una vez, sino que lo construimos por partes y en cada una yo tomaba la decisi
 | Hacer solo un script | **Ajusté:** script + API + interfaz, con el núcleo primero |
 | PostgreSQL como base de datos | **Ajusté:** SQLite por defecto y PostgreSQL por configuración, para que se ejecute sin instalar nada |
 | Validador separado del clasificador | **Conservé:** es la decisión técnica principal del proyecto |
-| Interfaz con roles de usuario | **Descarté:** la reorganicé en páginas que siguen el flujo |
+| Interfaz con roles de usuario y páginas didácticas | **Descarté:** la dejé en Clasificar, Revisión humana e Historial |
 | Mostrar los pasos deduciéndolos del motivo | **Descarté:** ahora el backend registra lo que realmente hizo cada componente |

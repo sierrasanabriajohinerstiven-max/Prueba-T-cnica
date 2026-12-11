@@ -25,6 +25,8 @@ class ClasificadorReglas:
     # Pedidos claros que no son de las tres áreas: van a "otro" sin revisión.
     PEDIDO_FUNCIONALIDAD = ["agregar una opcion", "pueden agregar", "nueva funcion", "sugerencia"]
 
+    NOMBRES = {"acceso": "acceso", "facturacion": "facturación", "falla_tecnica": "falla técnica"}
+
     # Prioridad alta exige las DOS condiciones del reto.
     OPERACION_DETENIDA = ["paradas", "parada", "detenid", "no podemos operar", "todo caido"]
     SIN_ALTERNATIVA = ["no hay otra forma", "sin alternativa", "ninguna otra forma"]
@@ -38,7 +40,7 @@ class ClasificadorReglas:
                     "categoria": categoria,
                     "prioridad": self._prioridad(t),
                     "revision": False,
-                    "motivo": f"El mensaje menciona un problema de {categoria.replace('_', ' ')}.",
+                    "motivo": f"El mensaje menciona un problema de {self.NOMBRES[categoria]}.",
                 }
 
         if any(p in t for p in self.PEDIDO_FUNCIONALIDAD):

@@ -23,10 +23,10 @@ Cada decisión sigue el formato: contexto → opciones → decisión → razón.
 - **Decisión:** `clasificar.py` y `api.py` solo leen la entrada y llaman a `procesar_lote`. La base de datos y React son capas opcionales.
 - **Razón:** la lógica evaluada existe en un solo lugar y se prueba una vez. Si la API o el frontend fallan, el script sigue funcionando.
 
-## D5. Páginas en el orden del flujo, sin roles de usuario
+## D5. Interfaz de tres páginas, sin roles de usuario
 - **Contexto:** una versión anterior tenía roles de usuario (Cliente, Agente, Líder) que escondían páginas: para
   probar el flujo completo había que cambiar de rol varias veces, y la navegación no seguía el orden del procesamiento.
-- **Decisión:** 5 páginas numeradas que siguen el viaje del ticket (Flujo de clasificación → Casos del reto → Clasificar →
-  Revisión humana → Historial), sin elegir rol. Cada página explica en un recuadro qué hace y qué endpoint usa.
-- **Razón:** la interfaz sigue el mismo orden que el código, lo que facilita probar y explicar el flujo. No hay usuarios porque el reto no los pide
+- **Decisión:** tres páginas sin elegir rol: Clasificar (archivo JSON o un mensaje), Revisión humana e Historial.
+  Las etiquetas explican su significado con un ejemplo al pasar el mouse.
+- **Razón:** cubren exactamente lo que pide el reto (entrada, salida en orden y revisión humana). No hay usuarios porque el reto no los pide
   y el proyecto es local; para publicarlo habría que agregar inicio de sesión y permisos en la API.
