@@ -39,3 +39,48 @@ tickets.json / React
    Ojo: `"   "` no es `""`, pero `texto.strip()` lo deja vacío.
 2. Cada ticket se procesa dentro de su propio `try/except`. Si uno falla, solo ese queda en revisión
    y el lote sigue. Nunca se pierde un ticket: siempre hay un resultado por ticket, en el mismo orden.
+
+---
+
+## Roles sin confusión
+
+| Paso | Nombre real | Su única pregunta | ¿Quién? |
+|---|---|---|---|
+| 1 | Revisión de vacío | ¿Hay texto? | Programa (`procesador.py`) |
+| 2 | Clasificador | ¿Qué categoría y qué prioridad? | Programa (`clasificadores.py`) |
+| 3 | Validador | ¿La respuesta del paso 2 está bien escrita? | Programa (`validador.py`) |
+| — | Revisión humana | Esto no está claro, ¿qué hago? | **Persona** (fuera del programa) |
+
+- El **clasificador decide** (categoría y prioridad). El **validador solo revisa**, como un profesor que corrige un examen.
+- Orden: **Vacío → Clasificar → Validar → Siguiente**.
+
+---
+
+## Simulacro de entrevista: respuestas modelo
+
+### 1. ¿Qué hace tu programa?
+> Lee tickets de soporte y sugiere a qué área va cada uno, con qué prioridad y si necesita revisión humana.
+> 1) Si el texto está vacío, va a revisión sin llamar al clasificador.
+> 2) Si tiene texto, el clasificador decide la categoría y la prioridad.
+> 3) El validador revisa esa respuesta; si es inválida o el clasificador falla, va a revisión humana.
+> 4) Cada ticket se procesa por separado: si uno falla, el lote sigue y se conserva el orden.
+
+### 2. Explica `procesar_ticket`
+> Primero revisa si el texto está vacío. Si no lo está, `validar(clasificador.clasificar(texto))`
+> se lee de adentro hacia afuera: primero clasifica y luego valida. Todo está dentro de un `try`:
+> si algo falla, el `except` manda solo ese ticket a revisión humana y el lote sigue.
+
+### 3. ¿Cómo verificaste una respuesta de la IA?
+> Le di a un chat un ticket inventado con una trampa: "la impresora de facturas no imprime y no tenemos otra impresora".
+> Respondió `falla_tecnica` y `alta`. Lo verifiqué de tres formas:
+> 1) mi validador la aceptó;
+> 2) según las reglas del reto es correcta (falla del equipo, detenido, sin alternativa);
+> 3) mi clasificador de reglas dijo `facturacion`, porque solo busca palabras y no entiende el contexto.
+> Por eso mi mejora prioritaria es conectar una IA real, sin quitar el validador, porque la IA también se puede equivocar.
+
+### 4. Cambio pequeño: "si dice URGENTE, prioridad alta"
+Truco: **Regla → Ejemplo → Consecuencia → Qué haría.**
+> No lo haría directamente: la prioridad alta exige operación detenida **y** sin alternativa.
+> Si el cliente de T01 escribe "URGENTE: no puedo iniciar sesión", saldría alta aunque sigue atendiendo desde la caja,
+> y le quitaríamos prioridad a quien sí está detenido (T03). Primero preguntaría al equipo por qué lo necesita;
+> si se aprueba, agregaría antes una prueba con el caso de T01 para ver qué se rompe.
