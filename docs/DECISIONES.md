@@ -17,3 +17,8 @@ Cada decisión sigue el formato: contexto → opciones → decisión → razón.
 - **Opciones:** PostgreSQL local (requiere instalar servidor) / SQLite (archivo, viene con Python).
 - **Decisión:** SQLAlchemy como capa de acceso; `DATABASE_URL` elige el motor. Por defecto `sqlite:///soporte.db`.
 - **Razón:** quien clone el repo lo ejecuta sin instalar nada, y pasar a PostgreSQL es cambiar una variable de entorno, sin tocar código.
+
+## D4. El script y la API comparten el mismo núcleo
+- **Contexto:** el reto pide un script o un endpoint; se quería también una interfaz web.
+- **Decisión:** `clasificar.py` y `api.py` solo leen la entrada y llaman a `procesar_lote`. La base de datos y React son capas opcionales.
+- **Razón:** la lógica evaluada existe en un solo lugar y se prueba una vez. Si la API o el frontend fallan, el script sigue funcionando.

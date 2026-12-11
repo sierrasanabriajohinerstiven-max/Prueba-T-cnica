@@ -1,0 +1,20 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f5f7fa; color: #1f2933; }
+main { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
+h1 { margin-bottom: 0.25rem; }
+.subtitulo { color: #52606d; margin-top: 0; }
+textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.85rem; padding: 0.75rem; border: 1px solid #cbd2d9; border-radius: 8px; }
+.acciones { display: flex; gap: 0.5rem; margin: 0.75rem 0; }
+button { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; background: #2563eb; color: white; font-weight: 600; cursor: pointer; }
+button.secundario { background: #e4e7eb; color: #1f2933; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.error { color: #b91c1c; background: #fee2e2; padding: 0.6rem; border-radius: 6px; }
+.vacio { color: #7b8794; }
+table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #e4e7eb; }
+th { background: #f0f4f8; }
+.fila-revision { background: #fffbeb; }
+.etiqueta { padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #e4e7eb; }
+.acceso { background: #dbeafe; color: #1e40af; }
+.facturacion { background: #dcfce7; color: #166534; }
+.falla_tecnica { background: #fee2e2; color: #991b1b; }
+.prioridad-alta { background: #b91c1c; color: white; }

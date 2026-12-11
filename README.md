@@ -4,15 +4,36 @@ Prototipo local que sugiere a qué área enviar cada ticket de soporte (`acceso`
 `falla_tecnica`, `otro`), con qué prioridad, y cuándo necesita revisión humana.
 Reto técnico ST&T / Práctica SENA.
 
+![Captura de la aplicación](docs/captura.png)
+
 ## Cómo ejecutar
 
-Requisitos: Python 3.10 o superior.
+Requisitos: Python 3.10 o superior. Node 18 o superior solo para el frontend.
 
+**1. Script (lo que pide el reto):**
 ```bash
 cd backend
 pip install -r requirements.txt
 python clasificar.py ../data/tickets.json            # imprime el resultado
 python clasificar.py ../data/tickets.json salida.json  # además lo guarda en un archivo
+```
+
+**2. API + base de datos (opcional):**
+```bash
+cd backend
+uvicorn app.api:app --reload
+```
+- `POST /clasificar`: recibe la lista de tickets y devuelve los resultados (y los guarda).
+- `GET /historial`: últimas clasificaciones guardadas.
+- Documentación interactiva: http://localhost:8000/docs
+- Base de datos: SQLite (`backend/soporte.db`) por defecto. Para PostgreSQL:
+  `pip install psycopg2-binary` y `DATABASE_URL=postgresql://usuario:clave@localhost/soporte`.
+
+**3. Frontend React (opcional, con la API encendida):**
+```bash
+cd frontend
+npm install
+npm run dev        # abre http://localhost:5173
 ```
 
 ## Cómo funciona
@@ -34,14 +55,18 @@ ticket ─► ¿texto vacío? ──sí──► otro / normal / revision=true  
 | `backend/app/clasificadores.py` | Clasificadores intercambiables (reglas, respuestas guardadas, roto) |
 | `backend/app/validador.py` | Comprueba que la salida cumpla el contrato |
 | `backend/app/esquema.py` | Valores permitidos y resultado de revisión |
+| `backend/app/api.py` | API FastAPI (`/clasificar`, `/historial`) |
+| `backend/app/db.py` | Historial con SQLAlchemy (SQLite o PostgreSQL) |
+| `frontend/src/App.jsx` | Pantalla: enviar tickets, ver resultados e historial |
+| `frontend/src/api.js` | Llamadas del frontend al backend |
 
 ## Modo de IA: simulación local
 
 No hay API key, así que se usa el modo **simulación local** del reto:
 
-- `ClasificadorReglas`: palabras clave (es el que usa `clasificar.py`).
+- `ClasificadorReglas`: palabras clave (lo usa `clasificar.py`).
 - `ClasificadorRespuestasGuardadas`: devuelve respuestas de `backend/simulacion/respuestas.json`,
-  cada una marcada con su `origen`:
+  cada una marcada con su `origen` (lo usa la API; si no conoce el texto, usa las reglas):
   - `"chat"`: respuesta **real** de un chat de IA ante un ticket ficticio. Es **válida**.
   - `"preparada"`: respuesta **inventada para probar** el código. Es **inválida** y el validador la rechaza.
 - `ClasificadorRoto`: falla a propósito (salida inválida o excepción).
@@ -61,6 +86,7 @@ python -m pytest -v
 | 2 | Solicitud ambigua | T04: *"…me sale un aviso y no me deja avanzar"* | `otro`, `normal`, `revision: true` |
 | 3 | Texto vacío | T05: `"   "` | `otro`, `normal`, `revision: true`, **sin llamar al clasificador** |
 | 4 | Fallo del clasificador | Lote de 2 tickets con `ClasificadorRoto` | Ambos en revisión, mismo orden, ninguno perdido |
+| + | API | `POST /clasificar` y `GET /historial` con base de datos temporal | Un resultado por ticket en orden; queda guardado |
 | + | Respuestas guardadas | Respuesta del chat y respuesta preparada | La del chat se acepta; la preparada se rechaza |
 
 ## Decisión técnica: el validador separado del clasificador
