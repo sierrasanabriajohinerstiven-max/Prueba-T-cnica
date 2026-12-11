@@ -8,6 +8,8 @@ Reto técnico ST&T / Práctica SENA.
 
 ## Cómo ejecutar
 
+**Atajo:** `iniciar.bat` (doble clic en Windows) o `./iniciar.sh` (Mac/Linux) instala todo, enciende backend y frontend y abre http://localhost:5173.
+
 Requisitos: Python 3.10 o superior. Node 18 o superior solo para el frontend.
 
 **1. Script (lo que pide el reto):**
