@@ -18,9 +18,11 @@ class ClasificadorReglas:
     """Simulación local de la IA con palabras clave."""
 
     PALABRAS = {
-        "acceso": ["iniciar sesion", "contrasena", "usuario", "login", "no puedo entrar"],
-        "facturacion": ["factura", "cobro", "pago", "reembolso"],
-        "falla_tecnica": ["se cierra", "error", "no funciona", "se cae", "se bloquea"],
+        "acceso": ["iniciar sesion", "contrasena", "usuario", "login", "no puedo entrar", "no me deja entrar"],
+        # Raíces de palabra: "factur" reconoce factura/facturas/facturación y "cobr" reconoce cobro/cobraron/cobrar.
+        "facturacion": ["factur", "cobr", "pago", "reembolso"],
+        "falla_tecnica": ["se cierra", "error", "no funciona", "se cae", "se cayo", "caido", "se bloquea",
+                          "no carga", "no abre", "no imprime", "detenid"],
     }
     # Pedidos claros que no son de las tres áreas: van a "otro" sin revisión.
     PEDIDO_FUNCIONALIDAD = ["agregar una opcion", "pueden agregar", "nueva funcion", "sugerencia"]

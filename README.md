@@ -99,8 +99,8 @@ python -m pytest -v
 | 3 | Texto vacío | T05: `"   "` | `otro`, `normal`, `revision: true`, sin llamar al clasificador |
 | 4 | Fallo del clasificador | Lote de 2 tickets con `ClasificadorRoto` | Ambos en revisión, mismo orden, ninguno perdido |
 
-Además hay pruebas de la API (persistencia, revisión humana, límites de entrada) y de las respuestas
-guardadas. 15 pruebas en total.
+Además hay pruebas de la API (persistencia, revisión humana, límites de entrada), de las respuestas
+guardadas y de mensajes nuevos escritos de otra forma (plural, pasado, sin tildes). 19 pruebas en total.
 
 ## Decisión técnica: separar el validador del clasificador
 

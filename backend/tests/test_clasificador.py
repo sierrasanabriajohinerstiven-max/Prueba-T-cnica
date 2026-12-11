@@ -77,3 +77,21 @@ def test_respuestas_guardadas_valida_y_fallida():
     assert chat["categoria"] == "falla_tecnica" and chat["prioridad"] == "alta"  # del chat: válida
     assert preparada["revision"] is True                                          # preparada: rechazada
     assert "Fallo del clasificador" in preparada["motivo"]
+
+
+# Extra: mensajes nuevos escritos de otra forma (plural, pasado, sin tildes).
+import pytest
+
+
+@pytest.mark.parametrize("texto, categoria", [
+    ("Me cobraron dos veces", "facturacion"),
+    ("No me llegó la factura del mes", "facturacion"),
+    ("Se cayó el sistema pero puedo usar el celular", "falla_tecnica"),
+    ("Olvide mi contrasena", "acceso"),
+])
+def test_mensajes_nuevos(texto, categoria):
+    resultado = procesar_ticket({"id": "N", "texto": texto}, ClasificadorReglas())
+
+    assert resultado["categoria"] == categoria
+    assert resultado["prioridad"] == "normal"
+    assert resultado["revision"] is False
