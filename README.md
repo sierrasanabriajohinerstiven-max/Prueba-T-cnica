@@ -113,5 +113,7 @@ Agregaría un `ClasificadorIA` con la clave en una variable de entorno y las reg
 
 ## Uso de IA
 
-Usé Claude como asistente de desarrollo y un chat de IA para la respuesta de simulación.
-En [`docs/REGISTRO_IA.md`](docs/REGISTRO_IA.md) documento qué le pedí, qué conservé, qué cambié o descarté y cómo lo verifiqué.
+Trabajé con Claude como asistente: primero para entender el reto y el tema, y después para construir y verificar
+el proyecto por partes, tomando yo las decisiones de alcance y diseño. También usé un chat de IA para obtener la
+respuesta real de la simulación. El detalle, con el intercambio documentado y cómo lo verifiqué, está en
+[`docs/REGISTRO_IA.md`](docs/REGISTRO_IA.md).

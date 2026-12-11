@@ -1,54 +1,48 @@
 # Registro de uso de IA
 
-Usé **Claude** como asistente de desarrollo y un **chat de IA** para obtener una respuesta real de clasificación.
-Las decisiones de alcance, tecnologías y diseño fueron mías; la IA propuso y yo validé cada propuesta
-contra las reglas del reto, las pruebas y la ejecución real.
+## Cómo trabajé con la IA
 
-Formato de cada entrada: qué pedí → qué propuso → qué conservé, ajusté o descarté → cómo lo verifiqué.
+Usé **Claude** como asistente durante todo el reto, de forma colaborativa: no le pedí que hiciera el proyecto
+de una vez, sino que lo construimos por partes y en cada una yo tomaba la decisión.
 
-## 1. Análisis del enunciado
-- **Pedí:** un análisis del PDF y de `tickets.json`: entregables, restricciones y criterios de evaluación.
-- **Propuso:** un resultado esperado por ticket.
-- **Conservé:** la tabla como oráculo de pruebas (T01 `acceso/normal` porque tiene alternativa; T03 `alta`;
-  T04 ambiguo; T05 vacío; T06 `otro` sin revisión).
-- **Verifiqué:** cada caso contra las reglas del PDF, una por una.
+1. **Entender el reto.** Empecé pidiéndole que analizara el enunciado y `tickets.json` conmigo: qué se pide,
+   qué se entrega y qué se evalúa. Con eso armé una tabla con el resultado esperado de cada ticket, que después
+   usé como base de las pruebas.
+2. **Entender el tema antes de programar.** Le pedí explicaciones del flujo (texto vacío → clasificador →
+   validador → resultado) y de los conceptos de Python que necesitaba. Las comprobaba respondiendo casos concretos,
+   por ejemplo a dónde va el ticket T04 y por qué, antes de pasar al código.
+3. **Decidir el alcance.** La IA propuso limitarse a un script. Con autorización del líder técnico decidí agregar
+   API, base de datos e interfaz, pero construyendo primero el núcleo que se evalúa.
+4. **Construir y verificar por partes.** Cada componente se probó antes de seguir: pruebas automáticas, ejecución
+   del script y revisión de la interfaz en el navegador.
+5. **Corregir lo que no funcionaba.** Cuando una propuesta no servía, la cambié. Por ejemplo, una versión de la
+   interfaz con roles de usuario hacía difícil seguir el flujo, así que la reorganicé en páginas que siguen el
+   orden del procesamiento.
 
-## 2. Alcance y tecnologías
-- **Propuso:** limitarse a un script en Python, ya que el reto no exige interfaz ni base de datos.
-- **Ajusté:** con autorización del líder técnico elegí Python + React + base de datos, pero construí primero el
-  núcleo evaluado (clasificación, validación y pruebas) y dejé la API y la interfaz como capas sobre ese núcleo.
-- **Base de datos:** descarté exigir PostgreSQL local y elegí SQLite por defecto con SQLAlchemy, de modo que pasar a
-  PostgreSQL sea solo cambiar `DATABASE_URL` (decisión D3).
+## Intercambio documentado: respuesta real de un chat de IA
 
-## 3. Respuesta real de un chat ante un ticket ficticio
-- **Pedí** (chat nuevo, sin contexto): clasificar en JSON
-  *"Desde esta mañana la impresora de facturas no imprime y no podemos entregar ninguna factura a los clientes. No tenemos otra impresora."*
-  Elegí este ticket porque contiene una trampa: menciona "facturas", pero el problema es del equipo.
-- **Respondió:** `falla_tecnica`, `alta`, `revision: false`.
-- **Verifiqué de tres formas:**
-  1. El validador la acepta (las 4 reglas se cumplen).
-  2. Según las reglas del reto es correcta: falla del equipo, operación detenida y sin alternativa.
-  3. Mi clasificador por reglas responde `facturacion` / `normal`, que es incorrecto: solo busca palabras.
-- **Conservé:** la respuesta tal cual en `backend/simulacion/respuestas.json` (`"origen": "chat"`).
-  Solo limpié caracteres de formato que se agregaron al pegarla.
-- **Conclusión:** la debilidad de las reglas es la base de mi mejora prioritaria (modelo real con las reglas como respaldo).
+- **Qué pedí:** en un chat de IA nuevo, sin contexto, que clasificara en JSON este ticket ficticio:
+  *"Desde esta mañana la impresora de facturas no imprime y no podemos entregar ninguna factura a los clientes.
+  No tenemos otra impresora."* Lo elegí porque tiene una trampa: dice "facturas", pero el problema es del equipo.
+- **Qué respondió:** `falla_tecnica`, prioridad `alta`, `revision: false`.
+- **Cómo lo verifiqué:**
+  1. La pasé por mi validador, y cumple las 4 reglas del contrato.
+  2. La comparé con las reglas del reto: es una falla del equipo, la operación está detenida y no hay alternativa,
+     así que es correcta.
+  3. La comparé con mi clasificador por reglas, que responde `facturacion` / `normal`. Ese resultado es incorrecto,
+     porque las reglas solo buscan palabras y no entienden el contexto.
+- **Qué conservé:** la respuesta tal cual, en `backend/simulacion/respuestas.json` con `"origen": "chat"`.
+  Junto a ella dejé una respuesta inválida preparada por mí (`"origen": "preparada"`) para demostrar que el
+  validador la rechaza.
+- **Qué aprendí:** la IA acertó donde mis reglas fallaron. Esa es la razón de mi mejora prioritaria: conectar un
+  modelo real, manteniendo siempre el validador, porque la IA también se puede equivocar.
 
-## 4. Interfaz web
-- **Pedí** a otra sesión de IA mejorar la interfaz. Propuso una interfaz con roles de usuario (Cliente, Agente, Líder),
-  una bandeja de revisión, la decisión humana en la API y límites de seguridad.
-- **Conservé:** la bandeja, el detalle del ticket, la decisión humana (`PATCH /historial/{registro}`), la comparación
-  de los casos del reto y los límites de entrada, con sus pruebas.
-- **Ajusté:** la decisión humana validaba contra una lista de categorías duplicada; la cambié para usar `esquema.py`,
-  la misma fuente que usa el validador.
-- **Descarté:** los roles de usuario. Al usar la interfaz comprobé que ocultaban páginas y no seguían el flujo del
-  programa. La reorganicé en 5 páginas en el orden del flujo y agregué la página Paso a paso (decisión D5).
-- **Verifiqué:** recorrí las 5 páginas en el navegador: 6 de 6 casos correctos; al clasificar los 6 tickets, la bandeja
-  mostró T04 y T05; al resolver uno, salió de revisión. Las 20 pruebas pasan.
+## Qué conservé, ajusté y descarté de las propuestas
 
-## 5. Visualización del flujo
-- **Pedí:** que la interfaz mostrara qué hace cada componente con un ticket.
-- **Descarté** la primera versión, que deducía los pasos a partir del texto del motivo: podía mostrar algo distinto
-  de lo que realmente ocurrió.
-- **Conservé** una versión donde el mismo `procesar_ticket` registra cada paso (`POST /recorrido`), sin duplicar lógica.
-- **Verifiqué** con pruebas los cuatro recorridos posibles: ticket claro, texto vacío, respuesta inválida y
-  clasificador que no responde.
+| Propuesta de la IA | Mi decisión |
+|---|---|
+| Hacer solo un script | **Ajusté:** script + API + interfaz, con el núcleo primero |
+| PostgreSQL como base de datos | **Ajusté:** SQLite por defecto y PostgreSQL por configuración, para que se ejecute sin instalar nada |
+| Validador separado del clasificador | **Conservé:** es la decisión técnica principal del proyecto |
+| Interfaz con roles de usuario | **Descarté:** la reorganicé en páginas que siguen el flujo |
+| Mostrar los pasos deduciéndolos del motivo | **Descarté:** ahora el backend registra lo que realmente hizo cada componente |
