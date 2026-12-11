@@ -3,8 +3,9 @@ Documentación interactiva en http://localhost:8000/docs
 """
 
 from pathlib import Path
+from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -18,6 +19,11 @@ RESPUESTAS = Path(__file__).parent.parent / "simulacion" / "respuestas.json"
 class Ticket(BaseModel):
     id: str
     texto: str | None = ""
+
+
+class Decision(BaseModel):
+    categoria: Literal["acceso", "facturacion", "falla_tecnica", "otro"]
+    prioridad: Literal["alta", "normal"]
 
 
 app = FastAPI(title="Clasificador de soporte")
@@ -40,3 +46,9 @@ def clasificar(tickets: list[Ticket]) -> list[dict]:
 @app.get("/historial")
 def ver_historial(limite: int = 50) -> list[dict]:
     return db.historial(limite)
+
+
+@app.patch("/historial/{registro}", status_code=204)
+def resolver_revision(registro: int, decision: Decision) -> None:
+    if not db.resolver(registro, decision.categoria, decision.prioridad):
+        raise HTTPException(status_code=404, detail="El registro no existe.")

@@ -31,3 +31,21 @@ def test_historial_guarda_lo_clasificado():
 
     assert historial[0]["id"] == "H1"
     assert historial[0]["categoria"] == "acceso"
+
+
+def test_una_persona_resuelve_un_ticket_en_revision():
+    cliente.post("/clasificar", json=[{"id": "R1", "texto": "Me sale un aviso raro."}])
+    registro = cliente.get("/historial").json()[0]["registro"]
+
+    respuesta = cliente.patch(f"/historial/{registro}", json={"categoria": "acceso", "prioridad": "alta"})
+
+    assert respuesta.status_code == 204
+    fila = cliente.get("/historial").json()[0]
+    assert (fila["categoria"], fila["prioridad"], fila["revision"]) == ("acceso", "alta", False)
+
+
+def test_resolver_rechaza_datos_invalidos_y_registros_inexistentes():
+    valida = {"categoria": "acceso", "prioridad": "normal"}
+
+    assert cliente.patch("/historial/1", json={**valida, "categoria": "urgente"}).status_code == 422
+    assert cliente.patch("/historial/999999", json=valida).status_code == 404

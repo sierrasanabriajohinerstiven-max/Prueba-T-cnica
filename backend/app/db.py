@@ -49,11 +49,25 @@ def guardar(tickets: list, resultados: list):
         sesion.commit()
 
 
+def resolver(registro: int, categoria: str, prioridad: str) -> bool:
+    """Guarda la decisión de una persona. Devuelve False si el registro no existe."""
+    with Session(motor) as sesion:
+        fila = sesion.get(Clasificacion, registro)
+        if fila is None:
+            return False
+        fila.categoria = categoria
+        fila.prioridad = prioridad
+        fila.revision = False
+        fila.motivo = "Revisado y confirmado por una persona."
+        sesion.commit()
+        return True
+
+
 def historial(limite: int = 50) -> list:
     with Session(motor) as sesion:
         filas = sesion.query(Clasificacion).order_by(Clasificacion.id.desc()).limit(limite)
         return [
-            {"id": f.ticket_id, "texto": f.texto, "categoria": f.categoria, "prioridad": f.prioridad,
+            {"registro": f.id, "id": f.ticket_id, "texto": f.texto, "categoria": f.categoria, "prioridad": f.prioridad,
              "revision": f.revision, "motivo": f.motivo, "creado": f.creado.isoformat()}
             for f in filas
         ]
