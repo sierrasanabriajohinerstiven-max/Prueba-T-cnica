@@ -1,65 +1,91 @@
 import { useEffect, useState } from "react";
-import { clasificar, obtenerHistorial } from "./api.js";
-import TablaResultados from "./TablaResultados.jsx";
+import { clasificar, obtenerHistorial, resolverRevision } from "./api.js";
+import Bandeja from "./components/Bandeja.jsx";
+import DetalleTicket from "./components/DetalleTicket.jsx";
+import Formulario from "./components/Formulario.jsx";
+import Resultado from "./components/Resultado.jsx";
 
-const EJEMPLO = [
-  { id: "T01", texto: "Cambié de celular y no puedo iniciar sesión. Puedo seguir atendiendo desde el equipo de caja." },
-  { id: "T02", texto: "Me llegaron dos facturas por la misma compra. ¿Me ayudan a revisar el cobro?" },
-  { id: "T03", texto: "El sistema de ventas se cierra al confirmar cualquier pedido. Tenemos todas las cajas paradas y no hay otra forma de registrar pedidos." },
-  { id: "T04", texto: "Desde el cambio de ayer me sale un aviso y no me deja avanzar. ¿Me ayudan?" },
-  { id: "T05", texto: "   " },
-  { id: "T06", texto: "¿Pueden agregar una opción para cambiar el color del reporte?" },
-];
+const ESTADOS = { cargando: "Conectando…", listo: "Sistema en línea", caido: "Sin conexión" };
 
 export default function App() {
-  const [entrada, setEntrada] = useState(JSON.stringify(EJEMPLO, null, 2));
-  const [resultados, setResultados] = useState([]);
-  const [historial, setHistorial] = useState([]);
-  const [error, setError] = useState("");
+  const [tickets, setTickets] = useState([]);
+  const [lote, setLote] = useState(null);
+  const [abierto, setAbierto] = useState(null);
+  const [conexion, setConexion] = useState("cargando");
   const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
+  const [aviso, setAviso] = useState("");
 
-  // Al abrir la página, carga el historial guardado en la base de datos.
+  async function refrescar() {
+    try {
+      setTickets(await obtenerHistorial());
+      setConexion("listo");
+      setError("");
+    } catch (e) {
+      setConexion("caido");
+      setError(e.message);
+    }
+  }
+
   useEffect(() => {
-    obtenerHistorial().then(setHistorial).catch(() => {});
+    refrescar();
   }, []);
 
-  async function enviar() {
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(""), 4000);
+    return () => clearTimeout(t);
+  }, [aviso]);
+
+  async function enviar(entrada) {
     setError("");
-    let tickets;
-    try {
-      tickets = JSON.parse(entrada);
-    } catch {
-      setError("El texto no es un JSON válido.");
-      return;
-    }
     setCargando(true);
     try {
-      setResultados(await clasificar(tickets));
-      setHistorial(await obtenerHistorial());
+      const resultados = await clasificar(entrada);
+      setLote({ numero: Date.now(), items: resultados.map((resultado, i) => ({ texto: entrada[i].texto, resultado })) });
+      await refrescar();
     } catch (e) {
-      setError(`No se pudo clasificar: ${e.message}. ¿Está encendido el backend?`);
+      setError(e.message);
     } finally {
       setCargando(false);
     }
   }
 
+  async function resolver(registro, decision) {
+    await resolverRevision(registro, decision);
+    setAviso("Ticket asignado correctamente.");
+    refrescar();
+  }
+
   return (
-    <main>
-      <h1>Clasificador de solicitudes de soporte</h1>
-      <p className="subtitulo">Pega una lista de tickets en JSON (con <code>id</code> y <code>texto</code>) y clasifícalos.</p>
+    <>
+      <header className="portada">
+        <div className="contenedor">
+          <div className="fila">
+            <span className="marca"><span aria-hidden="true">✦</span> Soporte</span>
+            <span className={`conexion ${conexion}`} role="status">{ESTADOS[conexion]}</span>
+          </div>
+          <h1>Cada solicitud, al área correcta</h1>
+          <p>Escribe lo que reporta el cliente y mira a qué área va, qué tan urgente es y si debe revisarlo una persona.</p>
+        </div>
+      </header>
 
-      <textarea value={entrada} onChange={(e) => setEntrada(e.target.value)} rows={12} />
-      <div className="acciones">
-        <button onClick={enviar} disabled={cargando}>{cargando ? "Clasificando…" : "Clasificar"}</button>
-        <button className="secundario" onClick={() => setEntrada(JSON.stringify(EJEMPLO, null, 2))}>Cargar ejemplo</button>
-      </div>
-      {error && <p className="error">{error}</p>}
+      <main className="contenedor">
+        {error && (
+          <div className="error fila" role="alert">
+            <span>{error}</span>
+            {conexion === "caido" && <button type="button" className="enlace" onClick={refrescar}>Reintentar</button>}
+          </div>
+        )}
+        <div className="mesa">
+          <Formulario cargando={cargando} onEnviar={enviar} onError={setError} />
+          <Resultado lote={lote} />
+        </div>
+        <Bandeja tickets={tickets} onAbrir={setAbierto} />
+      </main>
 
-      <h2>Resultados</h2>
-      <TablaResultados resultados={resultados} />
-
-      <h2>Historial (base de datos)</h2>
-      <TablaResultados resultados={historial} />
-    </main>
+      {abierto && <DetalleTicket key={abierto.registro} ticket={abierto} onCerrar={() => setAbierto(null)} onResolver={resolver} />}
+      <div className={`aviso ${aviso ? "visible" : ""}`} role="status">{aviso}</div>
+    </>
   );
 }

@@ -27,6 +27,7 @@ uvicorn app.api:app --reload
 ```
 - `POST /clasificar`: recibe la lista de tickets y devuelve los resultados (y los guarda).
 - `GET /historial`: últimas clasificaciones guardadas.
+- `PATCH /historial/{registro}`: guarda el área y la prioridad que decide una persona.
 - Documentación interactiva: http://localhost:8000/docs
 - Base de datos: SQLite (`backend/soporte.db`) por defecto. Para PostgreSQL:
   `pip install psycopg2-binary` y `DATABASE_URL=postgresql://usuario:clave@localhost/soporte`.
@@ -57,9 +58,11 @@ ticket ─► ¿texto vacío? ──sí──► otro / normal / revision=true  
 | `backend/app/clasificadores.py` | Clasificadores intercambiables (reglas, respuestas guardadas, roto) |
 | `backend/app/validador.py` | Comprueba que la salida cumpla el contrato |
 | `backend/app/esquema.py` | Valores permitidos y resultado de revisión |
-| `backend/app/api.py` | API FastAPI (`/clasificar`, `/historial`) |
+| `backend/app/api.py` | API FastAPI (clasificar, historial y revisión humana) |
 | `backend/app/db.py` | Historial con SQLAlchemy (SQLite o PostgreSQL) |
-| `frontend/src/App.jsx` | Pantalla: enviar tickets, ver resultados e historial |
+| `frontend/src/App.jsx` | Pantalla principal: estado y conexión con la API |
+| `frontend/src/components/` | Formulario, resultado, bandeja con filtros y detalle del ticket |
+| `frontend/src/datos.js` | Categorías, ejemplos y validación del JSON que se carga |
 | `frontend/src/api.js` | Llamadas del frontend al backend |
 
 ## Modo de IA: simulación local
@@ -89,6 +92,7 @@ python -m pytest -v
 | 3 | Texto vacío | T05: `"   "` | `otro`, `normal`, `revision: true`, **sin llamar al clasificador** |
 | 4 | Fallo del clasificador | Lote de 2 tickets con `ClasificadorRoto` | Ambos en revisión, mismo orden, ninguno perdido |
 | + | API | `POST /clasificar` y `GET /historial` con base de datos temporal | Un resultado por ticket en orden; queda guardado |
+| + | Revisión humana | `PATCH /historial/{registro}` con datos válidos, inválidos e inexistentes | Se guarda la decisión; responde 422 o 404 si no corresponde |
 | + | Respuestas guardadas | Respuesta del chat y respuesta preparada | La del chat se acepta; la preparada se rechaza |
 
 ## Decisión técnica: el validador separado del clasificador
