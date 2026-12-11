@@ -163,7 +163,7 @@ blockquote { margin: 1rem 0; padding: 1rem; border-radius: 10px; background: var
 .como-funciona { border-left: 5px solid var(--acento); background: var(--blanco); border-radius: 0 12px 12px 0; padding: .9rem 1.1rem; margin: .8rem 0 1.4rem; display: grid; gap: .3rem; box-shadow: 0 0 0 1px var(--linea); }
 .como-funciona > strong { color: var(--acento); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
 
-/* Paso a paso interactivo */
+/* Flujo de clasificación */
 .formulario + .tarjeta { margin-top: 1.2rem; }
 .paso-numero { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--tinta); color: var(--blanco); font-size: .85rem; font-weight: 700; flex: none; }
 .mapa { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; }
@@ -178,11 +178,10 @@ blockquote { margin: 1rem 0; padding: 1rem; border-radius: 10px; background: var
 .nodo.alerta .paso-numero { background: var(--acento); }
 .nodo.omitido { border-style: dashed; opacity: .6; }
 .nodo.elegido { background: var(--tono); }
-.nodo.actual { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 25%, transparent); }
 .nodo-estado { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 700; }
 .nodo.alerta .nodo-estado { color: var(--acento); }
-.controles { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: 1.2rem 0 0; }
-.controles .principal { padding: .6rem 1.1rem; }
+.mapa li.ayuda { display: block; }
+.mapa .globo { max-width: 220px; }
 .panel-pieza { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--linea); }
 .panel-columna { display: grid; gap: .6rem; align-content: start; min-width: 0; }
 .en-este { background: var(--fondo); border-radius: 12px; padding: 1rem; }
@@ -192,11 +191,11 @@ blockquote { margin: 1rem 0; padding: 1rem; border-radius: 10px; background: var
 .panel-pieza pre { margin: 0; background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px; padding: .7rem .9rem; overflow-x: auto; }
 .alerta-texto { color: var(--acento); font-weight: 600; }
 .puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.puntos button { display: flex; align-items: flex-start; gap: .5rem; text-align: left; width: 100%; padding: .35rem .5rem; border-radius: 8px; }
-.puntos button:hover { background: var(--tono); }
-.puntos button .icono { margin-top: .15em; }
-.puntos button.alerta { color: var(--acento); font-weight: 600; }
-.regla-ejemplo { margin: .2rem 0 .4rem 2.2rem; font-size: .9rem; }
+.puntos li.ayuda { display: block; }
+.regla { display: flex; align-items: flex-start; gap: .5rem; width: 100%; padding: .35rem .5rem; border-radius: 8px; cursor: help; }
+.regla:hover, .regla:focus { background: var(--tono); outline: none; }
+.regla .icono { margin-top: .15em; }
+.regla.alerta { color: var(--acento); font-weight: 600; }
 /* Globo de ayuda: aparece al pasar el mouse o con el teclado. */
 .ayuda { position: relative; display: inline-flex; }
 .globo { position: absolute; bottom: calc(100% + .5rem); left: 50%; translate: -50% 4px; width: max-content; max-width: 240px; background: var(--tinta); color: var(--blanco); font-size: .82rem; line-height: 1.35; padding: .45rem .65rem; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .15s, translate .15s; z-index: 5; }

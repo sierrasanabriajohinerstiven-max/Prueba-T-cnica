@@ -5,7 +5,7 @@ import Menu from "./components/Menu.jsx";
 import CasosReto from "./pages/CasosReto.jsx";
 import Clasificar from "./pages/Clasificar.jsx";
 import Historial from "./pages/Historial.jsx";
-import PasoAPaso from "./pages/PasoAPaso.jsx";
+import Flujo from "./pages/Flujo.jsx";
 import Revision from "./pages/Revision.jsx";
 import { RUTAS } from "./rutas.js";
 
@@ -41,7 +41,7 @@ export default function App() {
   // Al cambiar de página: datos frescos, título y foco en el encabezado.
   useEffect(() => {
     refrescar();
-    document.title = `${RUTAS.find((r) => r.ruta === ruta)?.nombre ?? "Paso a paso"} | Clasificador de soporte`;
+    document.title = `${RUTAS.find((r) => r.ruta === ruta)?.nombre ?? "Flujo de clasificación"} | Clasificador de soporte`;
     setAbierto(null);
     if (!primeraVez.current) {
       window.scrollTo(0, 0);
@@ -64,7 +64,7 @@ export default function App() {
 
   function pagina() {
     switch (ruta) {
-      case "": return <PasoAPaso />;
+      case "": return <Flujo />;
       case "casos": return <CasosReto onError={setError} />;
       case "clasificar": return <Clasificar onError={setError} onGuardado={refrescar} />;
       case "revision": return <Revision tickets={tickets} onAbrir={setAbierto} />;
@@ -72,7 +72,7 @@ export default function App() {
       default: return (
         <div className="tarjeta centrado">
           <h1 tabIndex={-1}>No encontramos esta página</h1>
-          <a href="#/">Volver a Paso a paso</a>
+          <a href="#/">Volver al inicio</a>
         </div>
       );
     }

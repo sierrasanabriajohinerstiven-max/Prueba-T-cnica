@@ -4,7 +4,7 @@ Prototipo local que, para cada ticket de soporte, sugiere el área (`acceso`, `f
 `falla_tecnica`, `otro`), la prioridad y si necesita revisión humana.
 Reto técnico ST&T / Práctica SENA.
 
-![Paso a paso: qué hace cada componente con un ticket](docs/captura-paso-a-paso.png)
+![Flujo de clasificación: qué hace cada componente con un ticket](docs/captura-flujo.png)
 
 ## Ejecución
 
@@ -64,7 +64,7 @@ ticket ─► ¿texto vacío? ──sí──► otro / normal / revision=true  
 | `backend/clasificar.py` | Script de línea de comandos sobre el mismo núcleo |
 | `frontend/src/` | React: 5 páginas en el orden del flujo, cliente de la API en `api.js` |
 
-La interfaz tiene 5 páginas: **Paso a paso** (recorrido de un ticket por cada componente),
+La interfaz tiene 5 páginas: **Flujo de clasificación** (qué hace cada componente con un ticket, con ejemplos al pasar el mouse),
 **Casos del reto** (esperado vs. obtenido), **Clasificar tickets**, **Revisión humana** e **Historial**.
 No tiene autenticación: es un prototipo de uso local.
 
@@ -81,8 +81,8 @@ Todos los clasificadores pasan por el mismo validador:
 
 **Reproducir una salida válida y una fallida:**
 - Con pruebas: `python -m pytest -v -k "respuestas_guardadas or fallo"` (desde `backend/`).
-- En la interfaz, página **Paso a paso**: el ejemplo «Respuesta del chat» usa la respuesta real y el validador la
-  aprueba; «Respuesta inválida» usa la preparada y el validador la rechaza en el paso 3. Las opciones
+- En la interfaz, página **Flujo de clasificación**: el ejemplo «Respuesta del chat» usa la respuesta real y el validador la
+  aprueba; «Respuesta inválida» usa la preparada y el validador la rechaza. Las opciones
   «Responde mal» y «No responde» simulan un clasificador que falla.
 
 ## Pruebas

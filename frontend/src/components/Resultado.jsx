@@ -34,7 +34,7 @@ export default function Resultado({ lote }) {
         <>
           <Etiquetas ticket={items[0].resultado} />
           <p className="motivo">{items[0].resultado.motivo}</p>
-          <a href="#/">Ver qué hizo cada pieza, paso a paso →</a>
+          <a href="#/">Ver qué hace cada componente →</a>
         </>
       ) : (
         <>

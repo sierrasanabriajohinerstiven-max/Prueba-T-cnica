@@ -10,6 +10,7 @@ const PIEZAS = [
   {
     clave: "vacio", nombre: "Revisión de vacío", archivo: "procesador.py", codigo: "if not texto.strip():",
     pregunta: "¿El mensaje tiene texto?",
+    ejemplo: 'Ej.: "   " (solo espacios) → revisión humana, sin llamar al clasificador.',
     que: "Quita los espacios del mensaje. Si no queda nada, el ticket va a revisión humana y el clasificador ni siquiera se llama.",
     ejemplos: [
       ['"No puedo iniciar sesión"', "Tiene texto: pasa al clasificador"],
@@ -20,6 +21,7 @@ const PIEZAS = [
   {
     clave: "clasificador", nombre: "Clasificador", archivo: "clasificadores.py", codigo: "clasificador.clasificar(texto)",
     pregunta: "¿Qué categoría y qué prioridad?",
+    ejemplo: 'Ej.: "cajas paradas y no hay otra forma" → falla_tecnica, alta.',
     que: "Propone la categoría buscando palabras clave. Prioridad alta solo si la operación está detenida Y no hay alternativa.",
     ejemplos: [
       ['"olvidé mi contraseña"', "acceso, normal"],
@@ -31,6 +33,7 @@ const PIEZAS = [
   {
     clave: "validador", nombre: "Validador", archivo: "validador.py", codigo: "validar(respuesta)",
     pregunta: "¿La propuesta cumple el contrato?",
+    ejemplo: 'Ej.: categoria "urgente" → rechazada: esa categoría no existe.',
     que: "No decide nada: revisa la propuesta del clasificador con 4 reglas. Si una sola falla, la rechaza completa.",
     ejemplos: [
       ['categoria: "acceso"', "✓ permitida"],
@@ -42,6 +45,7 @@ const PIEZAS = [
   {
     clave: "resultado", nombre: "Resultado", archivo: "procesador.py", codigo: 'return {"id": ticket_id, **salida}',
     pregunta: "¿A dónde va el ticket?",
+    ejemplo: 'Ej.: {"id": "T01", "categoria": "acceso", "prioridad": "normal", "revision": false}',
     que: "Arma la respuesta final con el id original. Si algo falló antes, sale otro / normal / revision: true.",
     ejemplos: [
       ["Todo pasó", "Va directo a su área"],
@@ -62,11 +66,11 @@ const REGLAS = {
 const ESTADO = { ok: ["bien", "Pasó"], alerta: ["alerta", "Alerta"], omitido: ["cerrar", "No se usó"] };
 
 const EJEMPLOS = [
-  { nombre: "Claro y urgente", camino: "Pasa los 4 pasos y sale con prioridad alta.", texto: "El sistema de ventas se cierra al confirmar cualquier pedido. Tenemos todas las cajas paradas y no hay otra forma de registrar pedidos." },
+  { nombre: "Claro y urgente", camino: "Pasa los 4 componentes y sale con prioridad alta.", texto: "El sistema de ventas se cierra al confirmar cualquier pedido. Tenemos todas las cajas paradas y no hay otra forma de registrar pedidos." },
   { nombre: "Ambiguo", camino: "El clasificador no reconoce el área y lo manda a revisión.", texto: "Desde el cambio de ayer me sale un aviso y no me deja avanzar. ¿Me ayudan?" },
-  { nombre: "Vacío", camino: "Se detiene en el paso 1: el clasificador no se usa.", texto: "   " },
+  { nombre: "Vacío", camino: "Se detiene en la revisión de vacío: el clasificador no se usa.", texto: "   " },
   { nombre: "Respuesta del chat", camino: "Usa la respuesta real que dio un chat de IA.", texto: "Desde esta mañana la impresora de facturas no imprime y no podemos entregar ninguna factura a los clientes. No tenemos otra impresora." },
-  { nombre: "Respuesta inválida", camino: "El validador rechaza la propuesta en el paso 3.", texto: "No me carga la página de reportes desde el lunes." },
+  { nombre: "Respuesta inválida", camino: "El validador rechaza la propuesta y el ticket va a revisión.", texto: "No me carga la página de reportes desde el lunes." },
 ];
 
 const CLASIFICADORES = [
@@ -75,11 +79,10 @@ const CLASIFICADORES = [
   ["roto_error", "No responde", "Lanza un error: el ticket va a revisión y el lote sigue."],
 ];
 
-export default function PasoAPaso() {
+export default function Flujo() {
   const [texto, setTexto] = useState(EJEMPLOS[0].texto);
   const [clasificador, setClasificador] = useState("simulado");
-  const [pasos, setPasos] = useState(null); // lo que registró el backend
-  const [paso, setPaso] = useState(-1); // hasta qué paso se ha avanzado
+  const [pasos, setPasos] = useState(null); // lo que registró el backend en cada componente
   const [elegida, setElegida] = useState(0); // pieza que se explica en el panel
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -91,7 +94,9 @@ export default function PasoAPaso() {
     try {
       const { pasos: registrados } = await verRecorrido(texto, clasificador);
       setPasos(registrados);
-      irA(0);
+      // Se abre el componente donde ocurrió algo importante: la primera alerta, o el resultado.
+      const alerta = registrados.findIndex((r) => r.estado === "alerta" && r.pieza !== "resultado");
+      setElegida(alerta >= 0 ? alerta : registrados.length - 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -104,28 +109,21 @@ export default function PasoAPaso() {
     setTexto(nuevoTexto);
     setClasificador(nuevoClasificador);
     setPasos(null);
-    setPaso(-1);
   }
 
-  function irA(indice) {
-    setPaso(indice);
-    setElegida(indice);
-  }
-
-  const visto = (i) => pasos && i <= paso;
   const pieza = PIEZAS[elegida];
-  const registro = visto(elegida) ? pasos[elegida] : null;
+  const registro = pasos ? pasos[elegida] : null;
 
   return (
     <>
-      <h1 tabIndex={-1}>Paso a paso</h1>
+      <h1 tabIndex={-1}>Flujo de clasificación</h1>
       <ComoFunciona>
-        Envía un ticket y avanza tú mismo por los 4 componentes con «Siguiente paso». Toca cualquier componente
-        del mapa para ver qué hace, con ejemplos. Aquí no se guarda nada (<code>POST /recorrido</code>).
+        Envía un ticket y verás qué hizo cada uno de los 4 componentes. Pasa el mouse por cualquier elemento para ver
+        un ejemplo breve y haz clic en un componente para ver el detalle. Aquí no se guarda nada (<code>POST /recorrido</code>).
       </ComoFunciona>
 
       <form className="tarjeta formulario" onSubmit={enviar}>
-        <label htmlFor="texto-recorrido">1. Escribe un mensaje o elige un ejemplo</label>
+        <label htmlFor="texto-recorrido">Mensaje del ticket</label>
         <textarea id="texto-recorrido" rows={3} maxLength={5000} value={texto} onChange={(e) => cambiar(e.target.value, clasificador)} />
         <div className="chips">
           {EJEMPLOS.map((ej) => (
@@ -135,7 +133,7 @@ export default function PasoAPaso() {
             </span>
           ))}
         </div>
-        <p className="pista">2. ¿Cómo se comporta el clasificador?</p>
+        <p className="pista">Comportamiento del clasificador</p>
         <div className="pestanas" role="group" aria-label="Clasificador">
           {CLASIFICADORES.map(([clave, nombre, ayuda]) => (
             <span className="ayuda" key={clave}>
@@ -145,42 +143,35 @@ export default function PasoAPaso() {
           ))}
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="principal" disabled={cargando}>{cargando ? "Enviando…" : "3. Enviar ticket"}</button>
+        <button className="principal" disabled={cargando}>{cargando ? "Enviando…" : "Clasificar ticket"}</button>
       </form>
 
-      <section className="tarjeta" aria-label="Mapa del recorrido">
+      <section className="tarjeta" aria-label="Componentes del flujo">
         <ol className="mapa">
           {PIEZAS.map((p, i) => {
-            const estado = visto(i) ? pasos[i].estado : "pendiente";
+            const estado = pasos ? pasos[i].estado : "pendiente";
             return (
-              <li key={p.clave}>
-                <button type="button" className={`nodo ${estado} ${elegida === i ? "elegido" : ""} ${pasos && i === paso ? "actual" : ""}`}
+              <li key={p.clave} className="ayuda">
+                <button type="button" className={`nodo ${estado} ${elegida === i ? "elegido" : ""}`}
                   aria-pressed={elegida === i} onClick={() => setElegida(i)}>
                   <span className="paso-numero">{i + 1}</span>
                   <strong>{p.nombre}</strong>
                   <small>{p.pregunta}</small>
-                  {visto(i) && <span className="nodo-estado"><Icono nombre={ESTADO[estado][0]} />{ESTADO[estado][1]}</span>}
+                  {pasos && <span className="nodo-estado"><Icono nombre={ESTADO[estado][0]} />{ESTADO[estado][1]}</span>}
                 </button>
+                <span className="globo" role="tooltip">{p.ejemplo}</span>
               </li>
             );
           })}
         </ol>
 
-        {pasos && (
-          <div className="controles">
-            <button type="button" className="secundario" disabled={paso <= 0} onClick={() => irA(paso - 1)}>← Anterior</button>
-            <span className="pista" role="status">Paso {paso + 1} de {PIEZAS.length}</span>
-            <button type="button" className="principal" disabled={paso >= PIEZAS.length - 1} onClick={() => irA(paso + 1)}>Siguiente paso →</button>
-            <button type="button" className="enlace" disabled={paso >= PIEZAS.length - 1} onClick={() => irA(PIEZAS.length - 1)}>Ver todo</button>
-          </div>
-        )}
 
         <div className="panel-pieza">
           <div className="panel-columna">
             <h2>{pieza.nombre}</h2>
             <p>{pieza.que}</p>
             <p className="pista"><code>{pieza.archivo}</code> · <code>{pieza.codigo}</code></p>
-            <h3>Ejemplos breves</h3>
+            <h3>Ejemplos</h3>
             <ul className="ejemplos">
               {pieza.ejemplos.map(([entrada, salida]) => <li key={entrada}><code>{entrada}</code><span>→ {salida}</span></li>)}
             </ul>
@@ -188,8 +179,7 @@ export default function PasoAPaso() {
           <div className="panel-columna en-este">
             <h3>Con tu ticket</h3>
             {!pasos && <p className="pista">Envía un ticket para ver qué hace este componente con él.</p>}
-            {pasos && !registro && <p className="pista">Todavía no llegas a este paso. Usa «Siguiente paso».</p>}
-            {registro && <LoQuePaso registro={registro} />}
+            {registro && <LoQueHizo registro={registro} />}
           </div>
         </div>
       </section>
@@ -197,25 +187,21 @@ export default function PasoAPaso() {
   );
 }
 
-function LoQuePaso({ registro }) {
-  const [regla, setRegla] = useState(null);
+function LoQueHizo({ registro }) {
   return (
     <>
       <p className={registro.estado === "alerta" ? "alerta-texto" : ""}>{registro.detalle}</p>
       {registro.respuesta !== undefined && <pre className="codigo">{JSON.stringify(registro.respuesta, null, 2)}</pre>}
       {registro.puntos && (
         <>
-          <p className="pista">Toca una regla para ver un ejemplo que pasa y uno que falla:</p>
+          <p className="pista">Pasa el mouse por una regla para ver un ejemplo que pasa y uno que falla:</p>
           <ul className="puntos">
             {registro.puntos.map((p) => (
-              <li key={p.punto}>
-                <button type="button" className={p.ok ? "ok" : "alerta"} aria-expanded={regla === p.punto}
-                  onClick={() => setRegla(regla === p.punto ? null : p.punto)}>
+              <li key={p.punto} className="ayuda">
+                <span className={`regla ${p.ok ? "ok" : "alerta"}`} tabIndex={0}>
                   <Icono nombre={p.ok ? "bien" : "cerrar"} /><span>{p.punto}{!p.ok && <span className="pista"> — {p.detalle}</span>}</span>
-                </button>
-                {regla === p.punto && (
-                  <p className="regla-ejemplo">Pasa: <code>{REGLAS[p.punto][0]}</code> · Falla: <code>{REGLAS[p.punto][1]}</code></p>
-                )}
+                </span>
+                <span className="globo" role="tooltip">Pasa: {REGLAS[p.punto][0]} · Falla: {REGLAS[p.punto][1]}</span>
               </li>
             ))}
           </ul>

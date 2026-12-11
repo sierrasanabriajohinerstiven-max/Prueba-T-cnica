@@ -1,7 +1,7 @@
 """Orquesta el flujo de cada ticket: vacío -> clasificador -> validador -> resultado.
 
 Si se pasa una lista en `recorrido`, cada pieza anota ahí lo que hizo. Así la página
-"Paso a paso" muestra los movimientos reales, no una suposición.
+la página "Flujo de clasificación" muestra los movimientos reales, no una suposición.
 """
 
 from app.esquema import resultado_revision
