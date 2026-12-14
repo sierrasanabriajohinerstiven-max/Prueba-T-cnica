@@ -73,7 +73,8 @@ No tiene autenticación: es un prototipo de uso local.
 No usé un modelo en vivo para que la ejecución sea repetible y no dependa de credenciales.
 Todos los clasificadores pasan por el mismo validador:
 
-- `ClasificadorReglas`: reglas por palabras clave.
+- `ClasificadorReglas`: reglas por palabras clave. El motivo cita las palabras del mensaje que llevaron a la decisión
+  y, si la prioridad es alta, explica por qué.
 - `ClasificadorRespuestasGuardadas`: respuestas de `backend/simulacion/respuestas.json`, marcadas por `origen`:
   - `"chat"`: respuesta **real** de un chat de IA ante un ticket ficticio (válida).
   - `"preparada"`: respuesta construida para probar el rechazo del validador (inválida).
@@ -100,7 +101,9 @@ python -m pytest -v
 | 4 | Fallo del clasificador | Lote de 2 tickets con `ClasificadorRoto` | Ambos en revisión, mismo orden, ninguno perdido |
 
 Además hay pruebas de la API (persistencia, revisión humana, límites de entrada, texto `null`), de las respuestas
-guardadas y de mensajes nuevos escritos de otra forma (plural, pasado, sin tildes). 20 pruebas en total.
+guardadas, de mensajes nuevos escritos de otra forma (plural, pasado, sin tildes), de entradas mal formadas
+(texto que no es texto o ticket que no es un objeto: van a revisión sin detener el lote) y de motivos basados
+en el mensaje. 22 pruebas en total.
 
 ## Decisión técnica: separar el validador del clasificador
 
