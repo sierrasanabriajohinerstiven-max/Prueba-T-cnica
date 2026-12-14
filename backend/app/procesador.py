@@ -5,8 +5,15 @@ from app.validador import validar
 
 
 def procesar_ticket(ticket: dict, clasificador) -> dict:
+    # 0. Una entrada mal formada va a revisión sin detener el lote.
+    if not isinstance(ticket, dict):
+        return resultado_revision(None, "El ticket no tiene el formato esperado (un objeto con id y texto).")
     ticket_id = ticket.get("id")
-    texto = ticket.get("texto") or ""
+    texto = ticket.get("texto")
+    if texto is None:
+        texto = ""
+    if not isinstance(texto, str):
+        return resultado_revision(ticket_id, "El texto del ticket no es un texto válido.")
 
     # 1. El texto vacío se resuelve ANTES de llamar al clasificador.
     if not texto.strip():

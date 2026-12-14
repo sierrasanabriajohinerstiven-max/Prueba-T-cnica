@@ -95,3 +95,20 @@ def test_mensajes_nuevos(texto, categoria):
     assert resultado["categoria"] == categoria
     assert resultado["prioridad"] == "normal"
     assert resultado["revision"] is False
+
+
+# Extra: datos de entrada mal formados no detienen el lote.
+def test_entrada_mal_formada_no_detiene_el_lote():
+    tickets = [
+        {"id": "A", "texto": 123},              # el texto no es texto
+        "hola",                                 # el ticket no es un objeto
+        {"id": "B", "texto": "Me cobraron dos veces"},
+    ]
+
+    resultados = procesar_lote(tickets, ClasificadorReglas())
+
+    assert len(resultados) == 3
+    assert resultados[0]["id"] == "A" and resultados[0]["revision"] is True
+    assert resultados[1]["id"] is None and resultados[1]["revision"] is True
+    assert resultados[2]["categoria"] == "facturacion"  # el resto del lote sigue
+
