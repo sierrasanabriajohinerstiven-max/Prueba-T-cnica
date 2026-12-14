@@ -112,3 +112,16 @@ def test_entrada_mal_formada_no_detiene_el_lote():
     assert resultados[1]["id"] is None and resultados[1]["revision"] is True
     assert resultados[2]["categoria"] == "facturacion"  # el resto del lote sigue
 
+
+# Extra: el motivo se basa en el mensaje y explica la prioridad alta.
+def test_motivo_basado_en_el_mensaje():
+    clasificador = ClasificadorReglas()
+
+    cobro = procesar_ticket({"id": "M1", "texto": "Me cobraron dos veces"}, clasificador)
+    sesion = procesar_ticket({"id": "M2", "texto": "No puedo iniciar sesión"}, clasificador)
+    caida = procesar_ticket({"id": "M3", "texto": "El sistema se cierra, las cajas están paradas "
+                                                  "y no hay otra forma de vender."}, clasificador)
+
+    assert "«cobraron»" in cobro["motivo"]
+    assert "«iniciar sesión»" in sesion["motivo"]  # con la tilde original del mensaje
+    assert "«se cierra»" in caida["motivo"] and "detenida" in caida["motivo"]

@@ -14,6 +14,26 @@ def normalizar(texto: str) -> str:
     return sin_tildes.lower()
 
 
+def fragmento_original(texto: str, clave: str) -> str:
+    """Devuelve las palabras del mensaje original donde aparece la clave, tal como las escribió el cliente.
+
+    Ejemplo: la clave "cobr" en "Me cobraron dos veces" devuelve "cobraron".
+    """
+    normalizado, posiciones = "", []
+    for i, letra in enumerate(texto):
+        n = normalizar(letra)
+        normalizado += n
+        posiciones += [i] * len(n)  # a qué letra del original corresponde cada letra normalizada
+    inicio = normalizado.find(clave)
+    a, b = posiciones[inicio], posiciones[inicio + len(clave) - 1] + 1
+    # Completa la palabra hacia los lados: "cobr" -> "cobraron".
+    while a > 0 and texto[a - 1].isalnum():
+        a -= 1
+    while b < len(texto) and texto[b].isalnum():
+        b += 1
+    return texto[a:b]
+
+
 class ClasificadorReglas:
     """Simulación local de la IA con palabras clave."""
 
@@ -37,13 +57,13 @@ class ClasificadorReglas:
         t = normalizar(texto)
 
         for categoria, palabras in self.PALABRAS.items():
-            if any(p in t for p in palabras):
-                return {
-                    "categoria": categoria,
-                    "prioridad": self._prioridad(t),
-                    "revision": False,
-                    "motivo": f"El mensaje menciona un problema de {self.NOMBRES[categoria]}.",
-                }
+            clave = next((p for p in palabras if p in t), None)
+            if clave:
+                prioridad = self._prioridad(t)
+                motivo = f"Problema de {self.NOMBRES[categoria]}: el mensaje menciona «{fragmento_original(texto, clave)}»."
+                if prioridad == "alta":
+                    motivo += " Prioridad alta: la operación está detenida y no hay alternativa."
+                return {"categoria": categoria, "prioridad": prioridad, "revision": False, "motivo": motivo}
 
         if any(p in t for p in self.PEDIDO_FUNCIONALIDAD):
             return {
