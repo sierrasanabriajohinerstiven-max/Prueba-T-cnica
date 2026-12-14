@@ -94,3 +94,15 @@ def test_decision_humana_usa_el_mismo_reglamento():
     decision = {"categoria": "acceso", "prioridad": "urgentisima"}
 
     assert cliente.patch("/historial/1", json=decision).status_code == 422
+
+
+def test_texto_null_o_ausente_va_a_revision_sin_romper_el_lote():
+    tickets = [{"id": "N1", "texto": None}, {"id": "N2"}, {"id": "N3", "texto": "No puedo iniciar sesión."}]
+
+    respuesta = cliente.post("/clasificar?guardar=false", json=tickets)
+
+    assert respuesta.status_code == 200
+    resultados = respuesta.json()
+    assert [r["id"] for r in resultados] == ["N1", "N2", "N3"]
+    assert resultados[0]["revision"] is True and resultados[1]["revision"] is True
+    assert resultados[2]["categoria"] == "acceso"

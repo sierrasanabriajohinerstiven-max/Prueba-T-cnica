@@ -24,11 +24,13 @@ def limpiar(valor):
 
 
 Limpio = BeforeValidator(limpiar)
+# Un texto null se trata como vacío: el ticket va a revisión humana en vez de tumbar la petición.
+TextoLimpio = BeforeValidator(lambda valor: "" if valor is None else limpiar(valor))
 
 
 class Ticket(BaseModel):
     id: Annotated[str, Limpio, Field(min_length=1, max_length=50)]
-    texto: Annotated[str | None, Limpio, Field(max_length=5000)] = ""
+    texto: Annotated[str, TextoLimpio, Field(max_length=5000)] = ""
 
 
 class Decision(BaseModel):
