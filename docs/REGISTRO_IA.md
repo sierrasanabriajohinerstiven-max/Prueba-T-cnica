@@ -45,4 +45,4 @@ de una vez, sino que lo construimos por partes y en cada una yo tomaba la decisi
 | PostgreSQL como base de datos | **Ajusté:** SQLite por defecto y PostgreSQL por configuración, para que se ejecute sin instalar nada |
 | Validador separado del clasificador | **Conservé:** es la decisión técnica principal del proyecto |
 | Interfaz con roles de usuario y páginas didácticas | **Descarté:** la dejé en Clasificar, Revisión humana e Historial |
-| Mostrar los pasos deduciéndolos del motivo | **Descarté:** ahora el backend registra lo que realmente hizo cada componente |
+| Mostrar los pasos deduciéndolos del motivo | **Descarté:** la interfaz muestra solo el resultado final y el motivo que da el backend |
